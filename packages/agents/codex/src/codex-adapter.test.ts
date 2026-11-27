@@ -1,4 +1,14 @@
-import { appendFile as appendBytes, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import {
+  appendFile as appendBytes,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { AgentContext, AgentInstall, FileStat, FileSystem } from '@fuzjay/contracts'
@@ -7,6 +17,10 @@ import { codexAdapter } from './index.js'
 
 const SESSION = '0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e'
 const OTHER_SESSION = '11111111-2222-4333-8444-555555555555'
+
+/** The real host OS (what `createNodePlatform().os` reports): these tests touch real temp dirs. */
+const HOST_OS: AgentInstall['os'] =
+  process.platform === 'win32' ? 'win32' : process.platform === 'darwin' ? 'darwin' : 'linux'
 
 let base: string
 
@@ -37,7 +51,10 @@ function createDiskFileSystem(): FileSystem {
   return {
     readFile: readOrNull,
     readFrom: async (path, offset, length) =>
-      (await readOrNull(path))?.subarray(offset, length === undefined ? undefined : offset + length) ?? null,
+      (await readOrNull(path))?.subarray(
+        offset,
+        length === undefined ? undefined : offset + length,
+      ) ?? null,
     stat: statOrNull,
     list: async (dir) => {
       try {
@@ -67,10 +84,10 @@ function contextFor(root: string, env: Readonly<Record<string, string | undefine
   return {
     fs: createDiskFileSystem(),
     platform: {
-      os: 'linux',
+      os: HOST_OS,
       homeDir: join(root, 'home'),
       tempDir: join(root, 'tmp'),
-      realpath: (path) => Promise.resolve(path),
+      realpath,
     },
     env,
   }
@@ -83,7 +100,7 @@ async function detected(ctx: AgentContext): Promise<AgentInstall> {
 }
 
 beforeAll(async () => {
-  base = await mkdtemp(join(tmpdir(), 'fuzjay-codex-adapter-'))
+  base = await realpath(await mkdtemp(join(tmpdir(), 'fuzjay-codex-adapter-')))
 })
 
 afterAll(async () => {
@@ -96,7 +113,7 @@ describe('Codex detection', () => {
     const dataDir = join(root, 'home', '.codex')
     await mkdir(dataDir, { recursive: true })
     const install = await detected(contextFor(root, {}))
-    expect(install).toEqual({ os: 'linux', version: null, dataDir, launchEnv: {} })
+    expect(install).toEqual({ os: HOST_OS, version: null, dataDir, launchEnv: {} })
   })
 
   it('uses CODEX_HOME and passes it to the launched process when set', async () => {
@@ -104,7 +121,12 @@ describe('Codex detection', () => {
     const dataDir = join(root, 'codex-home')
     await mkdir(dataDir, { recursive: true })
     const install = await detected(contextFor(root, { CODEX_HOME: dataDir }))
-    expect(install).toEqual({ os: 'linux', version: null, dataDir, launchEnv: { CODEX_HOME: dataDir } })
+    expect(install).toEqual({
+      os: HOST_OS,
+      version: null,
+      dataDir,
+      launchEnv: { CODEX_HOME: dataDir },
+    })
   })
 
   it('reports no install when the data directory does not exist', async () => {
@@ -125,10 +147,17 @@ describe('Codex session discovery', () => {
         type: 'session_meta',
         payload: { id: SESSION, cwd: '/work/demo', runtime_workspace_roots: ['/work/demo'] },
       }),
-      JSON.stringify({ timestamp: '2026-11-28T09:08:08.000Z', type: 'turn_context', payload: { cwd: '/work/demo' } }),
+      JSON.stringify({
+        timestamp: '2026-11-28T09:08:08.000Z',
+        type: 'turn_context',
+        payload: { cwd: '/work/demo' },
+      }),
     ]
     await writeFile(file, lines.join('\n') + '\n')
-    await writeFile(join(dayDir, 'rollout-broken.jsonl'), JSON.stringify({ type: 'turn_context', payload: {} }) + '\n')
+    await writeFile(
+      join(dayDir, 'rollout-broken.jsonl'),
+      JSON.stringify({ type: 'turn_context', payload: {} }) + '\n',
+    )
     await writeFile(join(dayDir, 'notes.jsonl'), '{}\n')
     await mkdir(join(dataDir, 'sessions', '2026', '11', 'notes'), { recursive: true })
     await writeFile(join(dataDir, 'sessions', '2026', '11', 'notes', 'rollout-x.jsonl'), '{}\n')
@@ -144,22 +173,48 @@ describe('Codex session discovery', () => {
   })
 
   it('builds the dated rollout path on both path styles', () => {
-    const posixInstall: AgentInstall = { os: 'linux', version: null, dataDir: '/home/alice/.codex', launchEnv: {} }
+    const posixInstall: AgentInstall = {
+      os: 'linux',
+      version: null,
+      dataDir: '/home/alice/.codex',
+      launchEnv: {},
+    }
     const createdAtMs = Date.UTC(2026, 10, 28, 9, 8, 7)
-    expect(codexAdapter.sessionFile(posixInstall, { agent: codexAdapter.kind, nativeId: SESSION }, '/work/demo', createdAtMs)).toBe(
-      `/home/alice/.codex/sessions/2026/11/28/rollout-2026-11-28T09-08-07-${SESSION}.jsonl`,
-    )
-    const win32Install: AgentInstall = { os: 'win32', version: null, dataDir: 'C:\\Users\\alice\\.codex', launchEnv: {} }
     expect(
-      codexAdapter.sessionFile(win32Install, { agent: codexAdapter.kind, nativeId: SESSION }, 'C:\\work\\demo', createdAtMs),
-    ).toBe(`C:\\Users\\alice\\.codex\\sessions\\2026\\11\\28\\rollout-2026-11-28T09-08-07-${SESSION}.jsonl`)
+      codexAdapter.sessionFile(
+        posixInstall,
+        { agent: codexAdapter.kind, nativeId: SESSION },
+        '/work/demo',
+        createdAtMs,
+      ),
+    ).toBe(`/home/alice/.codex/sessions/2026/11/28/rollout-2026-11-28T09-08-07-${SESSION}.jsonl`)
+    const win32Install: AgentInstall = {
+      os: 'win32',
+      version: null,
+      dataDir: 'C:\\Users\\alice\\.codex',
+      launchEnv: {},
+    }
+    expect(
+      codexAdapter.sessionFile(
+        win32Install,
+        { agent: codexAdapter.kind, nativeId: SESSION },
+        'C:\\work\\demo',
+        createdAtMs,
+      ),
+    ).toBe(
+      `C:\\Users\\alice\\.codex\\sessions\\2026\\11\\28\\rollout-2026-11-28T09-08-07-${SESSION}.jsonl`,
+    )
   })
 })
 
 describe('Codex temporary artifacts', () => {
   it('has nothing outside its own data directory to wipe', async () => {
     const ctx = contextFor(join(base, 'temp-artifacts'), {})
-    const found = await codexAdapter.tempArtifacts(ctx, { agent: codexAdapter.kind, nativeId: SESSION }, '/work/demo')
+    const found = await codexAdapter.tempArtifacts(
+      ctx,
+      { agent: codexAdapter.kind, nativeId: SESSION },
+      '/work/demo',
+    )
     expect(found).toEqual([])
   })
 })

@@ -11,8 +11,9 @@
     }
   },
   "dependencies": {
-    "@fuzjay/std": "workspace:*",
+    "@fuzjay/contracts": "workspace:*",
     "@fuzjay/protocol": "workspace:*",
-    "@fuzjay/contracts": "workspace:*"
+    "@fuzjay/std": "workspace:*",
+    "@number0/iroh": "1.2.0"
   }
 }

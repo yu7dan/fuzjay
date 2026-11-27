@@ -1,12 +1,26 @@
-import { appendFile as appendBytes, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import {
+  appendFile as appendBytes,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, posix, win32 } from 'node:path'
 import type { AgentContext, AgentInstall, FileStat, FileSystem } from '@fuzjay/contracts'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { claudeCodeAdapter, encodeProjectDir } from './index.js'
 
 const SESSION = '0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e'
 const OTHER_SESSION = '11111111-2222-4333-8444-555555555555'
+
+/** The real host OS (what `createNodePlatform().os` reports): these tests touch real temp dirs. */
+const HOST_OS: AgentInstall['os'] =
+  process.platform === 'win32' ? 'win32' : process.platform === 'darwin' ? 'darwin' : 'linux'
 
 let base: string
 
@@ -37,7 +51,10 @@ function createDiskFileSystem(): FileSystem {
   return {
     readFile: readOrNull,
     readFrom: async (path, offset, length) =>
-      (await readOrNull(path))?.subarray(offset, length === undefined ? undefined : offset + length) ?? null,
+      (await readOrNull(path))?.subarray(
+        offset,
+        length === undefined ? undefined : offset + length,
+      ) ?? null,
     stat: statOrNull,
     list: async (dir) => {
       try {
@@ -67,10 +84,10 @@ function contextFor(root: string, env: Readonly<Record<string, string | undefine
   return {
     fs: createDiskFileSystem(),
     platform: {
-      os: 'linux',
+      os: HOST_OS,
       homeDir: join(root, 'home'),
       tempDir: join(root, 'tmp'),
-      realpath: (path) => Promise.resolve(path),
+      realpath,
     },
     env,
   }
@@ -83,7 +100,7 @@ async function detected(ctx: AgentContext): Promise<AgentInstall> {
 }
 
 beforeAll(async () => {
-  base = await mkdtemp(join(tmpdir(), 'fuzjay-claude-adapter-'))
+  base = await realpath(await mkdtemp(join(tmpdir(), 'fuzjay-claude-adapter-')))
 })
 
 afterAll(async () => {
@@ -96,7 +113,7 @@ describe('Claude Code detection', () => {
     const dataDir = join(root, 'home', '.claude')
     await mkdir(dataDir, { recursive: true })
     const install = await detected(contextFor(root, {}))
-    expect(install).toEqual({ os: 'linux', version: null, dataDir, launchEnv: {} })
+    expect(install).toEqual({ os: HOST_OS, version: null, dataDir, launchEnv: {} })
   })
 
   it('uses CLAUDE_CONFIG_DIR and passes it to the launched process when set', async () => {
@@ -104,7 +121,12 @@ describe('Claude Code detection', () => {
     const dataDir = join(root, 'claude-config')
     await mkdir(dataDir, { recursive: true })
     const install = await detected(contextFor(root, { CLAUDE_CONFIG_DIR: dataDir }))
-    expect(install).toEqual({ os: 'linux', version: null, dataDir, launchEnv: { CLAUDE_CONFIG_DIR: dataDir } })
+    expect(install).toEqual({
+      os: HOST_OS,
+      version: null,
+      dataDir,
+      launchEnv: { CLAUDE_CONFIG_DIR: dataDir },
+    })
   })
 
   it('reports no install when the data directory does not exist', async () => {
@@ -121,10 +143,18 @@ describe('Claude Code session discovery', () => {
     await mkdir(project, { recursive: true })
     const records = [
       JSON.stringify({ type: 'queue-operation', operation: 'enqueue' }),
-      JSON.stringify({ type: 'user', sessionId: SESSION, cwd: '/work/demo', message: { role: 'user', content: 'hi' } }),
+      JSON.stringify({
+        type: 'user',
+        sessionId: SESSION,
+        cwd: '/work/demo',
+        message: { role: 'user', content: 'hi' },
+      }),
     ]
     await writeFile(join(project, `${SESSION}.jsonl`), records.join('\n') + '\n')
-    await writeFile(join(project, `${OTHER_SESSION}.jsonl`), JSON.stringify({ type: 'queue-operation' }) + '\n')
+    await writeFile(
+      join(project, `${OTHER_SESSION}.jsonl`),
+      JSON.stringify({ type: 'queue-operation' }) + '\n',
+    )
     await writeFile(join(project, 'notes.txt'), 'not a session')
     await mkdir(join(projects, '-elsewhere'), { recursive: true })
     await writeFile(join(projects, '-elsewhere', 'x.jsonl'), '{}\n')
@@ -140,10 +170,20 @@ describe('Claude Code session discovery', () => {
   })
 
   it('builds the encoded project directory and session file paths on both path styles', () => {
-    const posixInstall: AgentInstall = { os: 'linux', version: null, dataDir: '/home/alice/.claude', launchEnv: {} }
-    expect(claudeCodeAdapter.sessionFile(posixInstall, { agent: claudeCodeAdapter.kind, nativeId: SESSION }, '/work/demo', 0)).toBe(
-      join('/home/alice/.claude/projects', '-work-demo', `${SESSION}.jsonl`),
-    )
+    const posixInstall: AgentInstall = {
+      os: 'linux',
+      version: null,
+      dataDir: '/home/alice/.claude',
+      launchEnv: {},
+    }
+    expect(
+      claudeCodeAdapter.sessionFile(
+        posixInstall,
+        { agent: claudeCodeAdapter.kind, nativeId: SESSION },
+        '/work/demo',
+        0,
+      ),
+    ).toBe(posix.join('/home/alice/.claude/projects', '-work-demo', `${SESSION}.jsonl`))
     const win32Install: AgentInstall = {
       os: 'win32',
       version: null,
@@ -157,7 +197,14 @@ describe('Claude Code session discovery', () => {
         'C:\\Users\\alice\\proj',
         0,
       ),
-    ).toBe(`C:\\Users\\alice\\.claude\\projects\\C--Users-alice-proj\\${SESSION}.jsonl`)
+    ).toBe(
+      win32.join(
+        'C:\\Users\\alice\\.claude',
+        'projects',
+        'C--Users-alice-proj',
+        `${SESSION}.jsonl`,
+      ),
+    )
   })
 })
 
@@ -168,11 +215,17 @@ describe('Claude Code temporary artifacts', () => {
     const tempDir = join(root, 'tmp')
     const artifact = join(tempDir, 'claude-501', encodeProjectDir(cwd), SESSION)
     await mkdir(artifact, { recursive: true })
-    await mkdir(join(tempDir, 'claude-501', encodeProjectDir('/other'), SESSION), { recursive: true })
+    await mkdir(join(tempDir, 'claude-501', encodeProjectDir('/other'), SESSION), {
+      recursive: true,
+    })
     await mkdir(join(tempDir, 'unrelated', encodeProjectDir(cwd), SESSION), { recursive: true })
 
     const ctx = contextFor(root, {})
-    const found = await claudeCodeAdapter.tempArtifacts(ctx, { agent: claudeCodeAdapter.kind, nativeId: SESSION }, cwd)
+    const found = await claudeCodeAdapter.tempArtifacts(
+      ctx,
+      { agent: claudeCodeAdapter.kind, nativeId: SESSION },
+      cwd,
+    )
     expect(found).toEqual([artifact])
   })
 })
