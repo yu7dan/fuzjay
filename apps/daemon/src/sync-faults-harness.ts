@@ -192,8 +192,12 @@ export async function flipByteFromEnd(path: string, offsetFromEnd: number): Prom
   await writeFile(path, bytes)
 }
 
+/** JSON string-escaped form of a path, as it appears inside a JSONL line (Windows backslashes double). */
+const inJson = (path: string): string => JSON.stringify(path).slice(1, -1)
+
+/** Swap one device's project root for another's inside raw JSONL lines. */
 export const mapLines = (lines: readonly string[], from: string, to: string): string[] =>
-  lines.map((line) => line.split(from).join(to))
+  lines.map((line) => line.split(inJson(from)).join(inJson(to)))
 
 export function valueOf<T>(result: Result<T, { readonly code: string }>): T {
   if (!result.ok) throw new Error(result.error.code)
