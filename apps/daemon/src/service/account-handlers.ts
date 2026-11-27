@@ -3,6 +3,7 @@ import type { ApiError, ApiParams, ApiResult } from '@fuzjay/api'
 import { createAccount, joinAccount, unlockDevice } from '@fuzjay/engine'
 import { listMounts } from '@fuzjay/engine'
 import { startPeerManager } from '../p2p/index.js'
+import { PairingApprover } from '../pairing/index.js'
 import { toApiError, useStorage, type DaemonContext } from './daemon-context.js'
 
 export const DAEMON_VERSION = '0.1.0-dev'
@@ -49,11 +50,16 @@ export async function unlockOnStart(ctx: DaemonContext): Promise<void> {
 }
 
 /** Start the P2P fast path. Failure is not fatal: sync keeps working through the storage. */
-async function startP2p(ctx: DaemonContext): Promise<void> {
+export async function startP2p(ctx: DaemonContext): Promise<void> {
   if (ctx.env.FUZJAY_P2P === 'off' || ctx.ports === null || ctx.unlocked === null || ctx.peers !== null) return
+  const approver = new PairingApprover(ctx.ports, ctx.unlocked)
+  ctx.approver = approver
   try {
-    ctx.peers = await startPeerManager(ctx.ports, ctx.unlocked, () => {
-      ctx.requestSync()
+    ctx.peers = await startPeerManager(ctx.ports, ctx.unlocked, {
+      onNotice: () => {
+        ctx.requestSync()
+      },
+      onPair: (request) => approver.handle(request),
     })
   } catch (e) {
     ctx.logger.warn('p2p unavailable, using storage only', { error: String(e) })

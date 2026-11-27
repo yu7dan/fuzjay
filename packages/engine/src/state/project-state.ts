@@ -12,6 +12,8 @@ export interface SessionState {
   readonly declared: boolean
   /** Remote branches that diverge from the local one (shown to the user, never forced in). */
   readonly divergentTips: readonly RecordId[]
+  /** Modification time right after Fuzjay's own last write: that write is not agent activity. */
+  readonly ownWriteMtimeMs?: number
 }
 
 /** Device-local cache for one project. Never synced; safe to delete. */

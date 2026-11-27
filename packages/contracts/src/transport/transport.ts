@@ -44,10 +44,36 @@ export interface TransportAuth {
   verify(device: DeviceId, message: Uint8Array, signature: Uint8Array): Promise<boolean>
 }
 
+/** A device that is not in the account yet, asking to join through a pairing code. */
+export interface PairApplicant {
+  readonly name: string
+  readonly os: string
+  /** Ed25519 public key, base64url. */
+  readonly signingKey: string
+  /** X25519 public key, base64url. */
+  readonly boxKey: string
+}
+
+export interface PairRequest {
+  /** The one-time token from the pairing code. */
+  readonly token: string
+  readonly applicant: PairApplicant
+  /** Transport endpoints of the approving and applying device (for the verification digits). */
+  readonly approverEndpoint: string
+  readonly applicantEndpoint: string
+}
+
+/** The account root key, sealed to the applicant's box key (base64url). */
+export interface PairGrant {
+  readonly sealedRootKey: string
+}
+
 export interface TransportHandlers {
   /** Serve this device's files to an authenticated peer. */
   readonly serve: PeerService
   readonly onNotice: (notice: PeerNotice) => void
+  /** Decide on a pairing request; `null` refuses. Unauthenticated by design: the token and the human check the request. */
+  readonly onPair?: (request: PairRequest) => Promise<PairGrant | null>
 }
 
 /**
@@ -58,5 +84,9 @@ export interface Transport {
   readonly id: string
   start(handlers: TransportHandlers): Promise<PeerAddress>
   connect(device: DeviceId, address: PeerAddress): Promise<PeerConnection | null>
+  /** Ask a device of the account to let this (new) device in. Resolves when it decides. */
+  pair(address: PeerAddress, token: string, applicant: PairApplicant): Promise<PairGrant | null>
+  /** This transport's own endpoint identity (after `start`). */
+  endpoint(): string
   stop(): Promise<void>
 }

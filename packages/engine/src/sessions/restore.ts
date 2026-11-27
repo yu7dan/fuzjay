@@ -62,7 +62,7 @@ async function applySync(
   { divergentTips, report }: { readonly divergentTips: readonly RecordId[]; readonly report: RestoreReport },
 ): Promise<void> {
   const prior = rt.state.sessions[write.t.key]
-  const state: SessionState = { file: write.file, cursor: prior?.cursor ?? null, tip: prior?.tip ?? null, declared: true, divergentTips }
+  const state: SessionState = { ...prior, file: write.file, cursor: prior?.cursor ?? null, tip: prior?.tip ?? null, declared: true, divergentTips }
   rt.state.sessions[write.t.key] = state
   if (divergentTips.length > 0) report.diverged++
   if (write.ids.length === 0) return
@@ -78,7 +78,7 @@ async function applySync(
 async function isBusy(rt: ProjectRuntime, state: SessionState): Promise<boolean> {
   const stat = await rt.ports.fs.stat(state.file)
   if (stat === null) return false
-  const recentlyWritten = stat.mtimeMs > rt.ports.clock.nowMs() - ACTIVE_WINDOW_MS
+  const recentlyWritten = stat.mtimeMs > rt.ports.clock.nowMs() - ACTIVE_WINDOW_MS && stat.mtimeMs !== state.ownWriteMtimeMs
   return recentlyWritten || stat.size !== (state.cursor?.offset ?? 0)
 }
 
@@ -101,5 +101,13 @@ async function writeRecords(rt: ProjectRuntime, view: SessionView, { t, file, id
   }
   const read = await readNewLines(rt.ports.fs, file, mode === 'create' ? null : (prior?.cursor ?? null))
   const cursor = read.kind === 'lines' ? read.cursor : null
-  rt.state.sessions[t.key] = { file, cursor, tip: ids.at(-1) ?? null, declared: true, divergentTips: prior?.divergentTips ?? [] }
+  const ownWriteMtimeMs = (await rt.ports.fs.stat(file))?.mtimeMs
+  rt.state.sessions[t.key] = {
+    file,
+    cursor,
+    tip: ids.at(-1) ?? null,
+    declared: true,
+    divergentTips: prior?.divergentTips ?? [],
+    ...(ownWriteMtimeMs === undefined ? {} : { ownWriteMtimeMs }),
+  }
 }

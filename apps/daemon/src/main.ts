@@ -24,6 +24,8 @@ export async function main(): Promise<void> {
     lastSyncAtMs: null,
     peers: null,
     requestSync: () => undefined,
+    approver: null,
+    applicant: null,
   }
   await loadConfig(ctx)
   await unlockOnStart(ctx)

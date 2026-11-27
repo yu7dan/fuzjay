@@ -85,6 +85,23 @@ export interface ApiMethods {
   'sync.now': Method<{ projectId?: string }, readonly SyncSummary[]>
   'sessions.list': Method<{ projectId: string }, readonly SessionInfo[]>
   'sessions.resume': Method<{ projectId: string; key: string }, ResumeInfo>
+  /** Approving device: create a one-time pairing code (valid 10 minutes). */
+  'pair.offer': Method<NoParams, { code: string; expiresAtMs: number }>
+  /** Approving device: wait for a device to use the code. `null` when nothing arrived in time. */
+  'pair.next': Method<{ timeoutMs?: number }, PairRequestInfo | null>
+  'pair.decide': Method<{ requestId: string; accept: boolean }, { device: string | null }>
+  /** New device: get ready to join with a code; returns the digits to compare. */
+  'pair.prepare': Method<{ storagePath: string; code: string; deviceName: string; agentEnv?: AgentEnv }, { sas: string }>
+  /** New device: wait for the approving device's decision. */
+  'pair.finish': Method<NoParams, { device: string }>
+}
+
+export interface PairRequestInfo {
+  readonly requestId: string
+  /** Six digits; must match what the new device shows. */
+  readonly sas: string
+  readonly deviceName: string
+  readonly os: string
 }
 
 export type ApiMethod = keyof ApiMethods

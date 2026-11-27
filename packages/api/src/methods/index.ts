@@ -9,6 +9,7 @@ export type {
   AvailableProjectInfo,
   DaemonStatus,
   MountedProjectInfo,
+  PairRequestInfo,
   ResumeInfo,
   SessionInfo,
   SyncSummary,

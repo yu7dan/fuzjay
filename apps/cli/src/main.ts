@@ -2,11 +2,12 @@ import { parseArgs } from 'node:util'
 import { add, mount, projects, sync } from './commands/project-commands.js'
 import { init, join, status } from './commands/account-commands.js'
 import type { Command } from './commands/command.js'
+import { pair } from './commands/pair-commands.js'
 import { resume, sessions } from './commands/session-commands.js'
 import { connectDaemon, startDaemon, stopDaemon } from './daemon-link.js'
 import { fail, print, style } from './terminal.js'
 
-const COMMANDS: Readonly<Record<string, Command>> = { init, join, status, projects, add, mount, sync, sessions, resume }
+const COMMANDS: Readonly<Record<string, Command>> = { init, join, pair, status, projects, add, mount, sync, sessions, resume }
 
 const HELP = `${style.bold('fuzjay')} — continue your AI-agent work on any machine
 
@@ -14,6 +15,8 @@ ${style.bold('Set up')}
   fuzjay init --storage <folder>        create your account in a synced folder (first device)
   fuzjay join --storage <folder>        add this device with your password
        [--recovery-code]                 …or with your recovery code
+       [--pair <code>]                   …or with a code from \`fuzjay pair\` on another device
+  fuzjay pair                           let a new device in (shows a one-time code)
 
 ${style.bold('Projects')}
   fuzjay add [path] [--name <name>]     start syncing a project folder
@@ -44,7 +47,7 @@ export async function main(argv: readonly string[]): Promise<void> {
     args: [...argv],
     allowPositionals: true,
     strict: false,
-    options: { storage: { type: 'string' }, name: { type: 'string' }, project: { type: 'string' }, 'recovery-code': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
+    options: { pair: { type: 'string' }, storage: { type: 'string' }, name: { type: 'string' }, project: { type: 'string' }, 'recovery-code': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
   })
   const [name, ...rest] = positionals
   if (name === undefined || name === 'help' || values.help === true) {

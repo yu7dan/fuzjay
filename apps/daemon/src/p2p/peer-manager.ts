@@ -1,4 +1,4 @@
-import type { PeerConnection, PeerNotice } from '@fuzjay/contracts'
+import type { PairGrant, PairRequest, PeerAddress, PeerConnection, PeerNotice } from '@fuzjay/contracts'
 import {
   deviceAuth,
   loadPresences,
@@ -15,6 +15,8 @@ const ENDPOINT_SECRET = 'fuzjay.transport.endpoint'
 
 /** Live P2P links to the account's other devices; the durable storage stays the source of truth. */
 export interface PeerManager {
+  /** How other devices reach this one (used in pairing codes). */
+  readonly address: PeerAddress
   peers(): PeerMap
   /** Connect to devices that published a presence and are not connected yet. */
   refresh(): Promise<void>
@@ -23,18 +25,20 @@ export interface PeerManager {
   stop(): Promise<void>
 }
 
-export async function startPeerManager(
-  ports: EnginePorts,
-  unlocked: UnlockedDevice,
-  onNotice: (notice: PeerNotice) => void,
-): Promise<PeerManager> {
+export interface PeerEvents {
+  readonly onNotice: (notice: PeerNotice) => void
+  readonly onPair: (request: PairRequest) => Promise<PairGrant | null>
+}
+
+export async function startPeerManager(ports: EnginePorts, unlocked: UnlockedDevice, events: PeerEvents): Promise<PeerManager> {
   const secretKey = await endpointSecret(ports)
   const transport = createIrohTransport({ auth: deviceAuth(ports, unlocked), secretKey })
-  const address = await transport.start({ serve: ownFilesService(ports, unlocked), onNotice })
+  const address = await transport.start({ serve: ownFilesService(ports, unlocked), ...events })
   await publishPresence(ports, unlocked, address)
   ports.logger.info('p2p ready', { relay: address.relay, direct: address.direct.length })
   const connections = new Map<DeviceId, PeerConnection>()
   return {
+    address,
     peers: () => new Map(connections),
     refresh: async () => {
       const missing = (await loadPresences(ports, unlocked)).filter((p) => !connections.has(p.device))

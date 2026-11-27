@@ -3,6 +3,7 @@ import { fromBase64Url, toBase64Url, toHex, utf8Encode, type DeviceId } from '@f
 import type { PeerAddress, PeerConnection, Transport, TransportAuth, TransportHandlers } from '@fuzjay/contracts'
 import { readFrame, writeFrame } from './frames.js'
 import { checkHello, makeHello, type Hello } from './handshake.js'
+import { PAIR_ALPN, requestPair, servePair } from './pairing.js'
 
 const ALPN = Array.from(utf8Encode('fuzjay/sync/1'))
 const CONNECT_TIMEOUT_MS = 15_000
@@ -35,7 +36,7 @@ export function createIrohTransport(options: IrohTransportOptions): Transport {
       const builder = Endpoint.builder()
       presetN0(builder)
       builder.secretKey(Array.from(options.secretKey))
-      builder.alpns([ALPN])
+      builder.alpns([ALPN, PAIR_ALPN])
       endpoint = await builder.bind()
       await withTimeout(endpoint.online(), ONLINE_TIMEOUT_MS)
       void acceptLoop(endpoint, handlers, options.auth)
@@ -50,6 +51,15 @@ export function createIrohTransport(options: IrohTransportOptions): Transport {
         return null // unreachable, refused or failed the handshake: never an exception to the caller
       }
     },
+    pair: async (address, token, applicant) => {
+      if (endpoint === null) return null
+      try {
+        return await requestPair(endpoint, address, { token, applicant })
+      } catch {
+        return null
+      }
+    },
+    endpoint: local,
     stop: async () => {
       await endpoint?.close()
       endpoint = null
@@ -62,12 +72,25 @@ async function acceptLoop(endpoint: Endpoint, handlers: TransportHandlers, auth:
     const accepted = incoming
     void (async () => {
       try {
-        await serveConnection(await (await accepted.accept()).connect(), handlers, auth, endpoint.id().toString())
+        await route(await accepted.accept(), handlers, auth, endpoint.id().toString())
       } catch {
         // A peer that fails the handshake or drops mid-request only loses its own connection.
       }
     })()
   }
+}
+
+/** Pairing connections carry their own ALPN; everything else must pass the device handshake. */
+async function route(
+  accepting: { alpn(): Promise<number[]>; connect(): Promise<Connection> },
+  handlers: TransportHandlers,
+  auth: TransportAuth,
+  self: string,
+): Promise<void> {
+  const isPairing = (await accepting.alpn()).join() === PAIR_ALPN.join()
+  const conn = await accepting.connect()
+  if (isPairing) await servePair(conn, await conn.acceptBi(), handlers, self)
+  else await serveConnection(conn, handlers, auth, self)
 }
 
 async function serveConnection(conn: Connection, handlers: TransportHandlers, auth: TransportAuth, self: string): Promise<void> {

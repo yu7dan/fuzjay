@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { AGENT_ENV_KEYS } from '@fuzjay/api'
 import { ask, fail, print, style } from '../terminal.js'
 import { call, flag, type Command } from './command.js'
+import { joinWithPairCode } from './pair-commands.js'
 
 /** Agent locations as this shell sees them; recorded once by the daemon. */
 const agentEnv = (): Record<string, string> =>
@@ -38,6 +39,11 @@ const secretFromEnv = (useCode: boolean): string | undefined =>
   useCode ? process.env.FUZJAY_RECOVERY_CODE : process.env.FUZJAY_PASSWORD
 
 export const join: Command = async (cli) => {
+  const pairCode = flag(cli, 'pair')
+  if (pairCode !== undefined) {
+    await joinWithPairCode(cli, pairCode)
+    return
+  }
   const storagePath = storageFlag(flag(cli, 'storage'))
   const useCode = cli.args.flags['recovery-code'] === true
   const secret = secretFromEnv(useCode) ?? (await ask(useCode ? 'Recovery code: ' : 'Password: ', true))

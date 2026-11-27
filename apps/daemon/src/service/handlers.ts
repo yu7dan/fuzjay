@@ -2,6 +2,7 @@ import type { Result } from '@fuzjay/std'
 import type { ApiError, ApiMethod, ApiParams, ApiResult } from '@fuzjay/api'
 import { createAccountHandler, joinAccountHandler, status } from './account-handlers.js'
 import type { DaemonContext } from './daemon-context.js'
+import { decideHandler, finishHandler, nextHandler, offerHandler, prepareHandler } from './pair-handlers.js'
 import {
   addProjectHandler,
   listProjectsHandler,
@@ -26,4 +27,9 @@ export const handlers: Handlers = {
   'sync.now': syncHandler,
   'sessions.list': sessionsHandler,
   'sessions.resume': resumeHandler,
+  'pair.offer': (ctx) => offerHandler(ctx),
+  'pair.next': nextHandler,
+  'pair.decide': decideHandler,
+  'pair.prepare': prepareHandler,
+  'pair.finish': (ctx) => finishHandler(ctx),
 }

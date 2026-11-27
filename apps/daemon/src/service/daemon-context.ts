@@ -4,6 +4,7 @@ import type { ApiError } from '@fuzjay/api'
 import type { Logger } from '@fuzjay/contracts'
 import type { EnginePorts, UnlockedDevice } from '@fuzjay/engine'
 import type { PeerManager } from '../p2p/index.js'
+import type { Applicant, PairingApprover } from '../pairing/index.js'
 import { ERROR_CODES, type FuzjayError } from '@fuzjay/protocol'
 import { createNodePorts } from '../wiring/index.js'
 
@@ -21,6 +22,10 @@ export interface DaemonContext {
   peers: PeerManager | null
   /** Ask for a sync soon (e.g. a peer just published). Set by the sync loop. */
   requestSync: () => void
+  /** Approving side of pairing (when this device is in the account). */
+  approver: PairingApprover | null
+  /** A device in the middle of joining through a pairing code. */
+  applicant: Applicant | null
 }
 
 interface DaemonConfig {

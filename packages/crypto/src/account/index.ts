@@ -1,3 +1,4 @@
+export { pairingSas } from './pairing.js'
 export { deriveAccountSubkeys, mac, verifyMac } from './account-keys.js'
 export type { AccountSubkeys } from './account-keys.js'
 export { deviceIdFor, generateDeviceKeys, openSealedForDevice, sealToDevice } from './device-keys.js'

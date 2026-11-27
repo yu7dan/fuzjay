@@ -484,6 +484,10 @@ importers:
       '@fuzjay/std':
         specifier: workspace:*
         version: link:../../std
+    devDependencies:
+      '@fuzjay/adapter-kit':
+        specifier: workspace:*
+        version: link:../../adapter-kit
 
   packages/transport/iroh:
     dependencies:
