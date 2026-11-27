@@ -1,5 +1,5 @@
 export * from './account/index.js'
-export { aeadOpen, aeadSeal, randomBytes } from './primitives/index.js'
+export { aeadOpen, aeadSeal, randomBytes, sign, verify } from './primitives/index.js'
 export type { KeyPair, Sealed } from './primitives/index.js'
 export * from './project/index.js'
 export * from './segment/index.js'

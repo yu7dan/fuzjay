@@ -60,9 +60,13 @@ export async function syncHandler(ctx: DaemonContext, p: ApiParams<'sync.now'>):
   if (r === null) return err(notReady())
   const mounts = (await listMounts(r.ports)).filter((m) => p.projectId === undefined || m.id === p.projectId)
   const summaries: SyncSummary[] = []
+  await ctx.peers?.refresh()
   for (const mount of mounts) {
-    const report = await syncProject(r.ports, r.unlocked, mount)
+    const report = await syncProject(r.ports, r.unlocked, mount, ctx.peers?.peers())
     if (!report.ok) return err(toApiError(report.error))
+    if (report.value.published > 0) {
+      await ctx.peers?.notifyAll({ from: r.unlocked.device, project: mount.id, lastSeq: report.value.lastSeq })
+    }
     summaries.push(summarize(mount, report.value))
   }
   ctx.lastSyncAtMs = Date.now()

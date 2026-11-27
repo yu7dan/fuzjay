@@ -22,6 +22,8 @@ export async function main(): Promise<void> {
     ports: null,
     unlocked: null,
     lastSyncAtMs: null,
+    peers: null,
+    requestSync: () => undefined,
   }
   await loadConfig(ctx)
   await unlockOnStart(ctx)
@@ -31,6 +33,7 @@ export async function main(): Promise<void> {
   await writeFile(pidFile, String(process.pid))
   const shutdown = (): void => {
     loop.stop()
+    void (ctx.peers?.stop() ?? Promise.resolve())
     void server
       .close()
       .then(() => rm(pidFile, { force: true }))

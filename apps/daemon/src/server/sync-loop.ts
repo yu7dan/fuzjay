@@ -15,8 +15,21 @@ export function startSyncLoop(ctx: DaemonContext, intervalMs: number): { stop():
       running = false
     }
   }
-  const timer = setInterval(() => void tick(), intervalMs)
-  void tick()
+  let again = false
+  const run = async (): Promise<void> => {
+    if (running) {
+      again = true // a sync is in flight: run once more right after it
+      return
+    }
+    await tick()
+    if (again) {
+      again = false
+      await run()
+    }
+  }
+  ctx.requestSync = () => void run()
+  const timer = setInterval(() => void run(), intervalMs)
+  void run()
   return {
     stop: () => {
       clearInterval(timer)

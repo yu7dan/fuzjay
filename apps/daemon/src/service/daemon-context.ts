@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { ApiError } from '@fuzjay/api'
 import type { Logger } from '@fuzjay/contracts'
 import type { EnginePorts, UnlockedDevice } from '@fuzjay/engine'
+import type { PeerManager } from '../p2p/index.js'
 import { ERROR_CODES, type FuzjayError } from '@fuzjay/protocol'
 import { createNodePorts } from '../wiring/index.js'
 
@@ -16,6 +17,10 @@ export interface DaemonContext {
   ports: EnginePorts | null
   unlocked: UnlockedDevice | null
   lastSyncAtMs: number | null
+  /** P2P links to other devices; `null` until unlocked or when P2P is off. */
+  peers: PeerManager | null
+  /** Ask for a sync soon (e.g. a peer just published). Set by the sync loop. */
+  requestSync: () => void
 }
 
 interface DaemonConfig {

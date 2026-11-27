@@ -17,6 +17,8 @@ for (const { entry, out } of PROGRAMS) {
     format: 'esm',
     target: 'node24',
     conditions: ['@fuzjay/source'],
+    // Native modules cannot be bundled; they are resolved from node_modules at run time.
+    external: ['@number0/iroh'],
     banner: {
       js: "#!/usr/bin/env node\nimport { createRequire as __fjRequire } from 'node:module'; const require = __fjRequire(import.meta.url);",
     },

@@ -5,13 +5,17 @@ import { lib } from '../sodium/index.js'
 export interface AccountSubkeys {
   /** Authenticates device registry records: any ARK holder can create and verify them. */
   readonly registryKey: Uint8Array
+  /** Encrypts presence records (how to reach each device directly). */
+  readonly presenceKey: Uint8Array
 }
 
 const KDF_CONTEXT = 'fjacct01'
 const REGISTRY_SUBKEY = 1
+const PRESENCE_SUBKEY = 2
 
 export const deriveAccountSubkeys = (rootKey: Uint8Array): AccountSubkeys => ({
   registryKey: lib().crypto_kdf_derive_from_key(32, REGISTRY_SUBKEY, KDF_CONTEXT, rootKey),
+  presenceKey: lib().crypto_kdf_derive_from_key(32, PRESENCE_SUBKEY, KDF_CONTEXT, rootKey),
 })
 
 /** Keyed BLAKE2b MAC. */

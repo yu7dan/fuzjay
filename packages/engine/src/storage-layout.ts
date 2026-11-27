@@ -11,6 +11,8 @@ export const StorageKeys = {
   deviceWrap: (d: DeviceId): string => `vault/device-${d}.wrap`,
   deviceRecord: (d: DeviceId): string => `devices/${d}.json`,
   devices: 'devices/',
+  presence: (d: DeviceId): string => `presence/${d}.enc`,
+  presences: 'presence/',
   projects: 'projects/',
   projectMeta: (p: ProjectId): string => `projects/${p}/meta.enc`,
   projectKey: (p: ProjectId, epoch: number): string => `projects/${p}/keys/epoch-${String(epoch)}.wrap`,

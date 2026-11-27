@@ -1,7 +1,7 @@
 import type { Result } from '@fuzjay/std'
 import { ok } from '@fuzjay/std'
 import type { FuzjayError, ProjectId } from '@fuzjay/protocol'
-import { openProject, pull, publish, recordLocal, saveProject, type PullReport } from '../log/index.js'
+import { openProject, pull, publish, recordLocal, saveProject, type PeerMap, type PullReport } from '../log/index.js'
 import type { EnginePorts } from '../ports.js'
 import { createProject } from '../project/index.js'
 import { capture, describeSessions, restore, type RestoreReport, type SessionDescription } from '../sessions/index.js'
@@ -13,6 +13,8 @@ type OpenError = FuzjayError<'FJ-CRYPTO-002' | 'FJ-VAULT-001' | 'FJ-VAULT-002'>
 export interface SyncReport {
   readonly captured: number
   readonly published: number
+  /** This device's last published sequence number afterwards (for peer notices). */
+  readonly lastSeq: number
   readonly pulled: PullReport
   readonly restored: RestoreReport
 }
@@ -48,6 +50,7 @@ export async function syncProject(
   ports: EnginePorts,
   unlocked: UnlockedDevice,
   mount: MountedProject,
+  peers: PeerMap = new Map(),
 ): Promise<Result<SyncReport, OpenError>> {
   const opened = await openProject(ports, unlocked, mount)
   if (!opened.ok) return opened
@@ -55,9 +58,10 @@ export async function syncProject(
   try {
     const captured = await capture(rt)
     const published = await publish(rt)
-    const pulled = await pull(rt)
+    const pulled = await pull(rt, peers)
     const restored = await restore(rt)
-    return ok({ captured, published, pulled, restored })
+    const lastSeq = Math.max(0, ...rt.events.filter((e) => e.device === unlocked.device).map((e) => e.seq))
+    return ok({ captured, published, lastSeq, pulled, restored })
   } finally {
     await saveProject(rt)
   }

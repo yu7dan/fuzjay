@@ -25,7 +25,8 @@
     "@fuzjay/std": "workspace:*",
     "@fuzjay/storage-folder": "workspace:*",
     "@fuzjay/storage-git": "workspace:*",
-    "@fuzjay/transport-iroh": "workspace:*"
+    "@fuzjay/transport-iroh": "workspace:*",
+    "@number0/iroh": "1.2.0"
   },
   "bin": {
     "fuzjay-daemon": "./dist/fuzjay-daemon.mjs"

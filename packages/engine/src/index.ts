@@ -1,4 +1,6 @@
 export * from './device/index.js'
+export type { PeerMap } from './log/index.js'
+export * from './peers/index.js'
 export type { EnginePorts } from './ports.js'
 export { listProjects } from './project/index.js'
 export type { ProjectInfo } from './project/index.js'
