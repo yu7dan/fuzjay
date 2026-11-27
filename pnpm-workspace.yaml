@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - packages/agents/*
+  - packages/storage/*
+  - packages/transport/*
+  - packages/platform/*
+  - apps/*

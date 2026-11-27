@@ -1,0 +1,17 @@
+{
+  "name": "@fuzjay/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@fuzjay/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@fuzjay/std": "workspace:*",
+    "valibot": "^1.5.0"
+  }
+}

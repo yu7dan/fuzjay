@@ -1,0 +1,17 @@
+{
+  "name": "@fuzjay/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@fuzjay/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@fuzjay/std": "workspace:*",
+    "@fuzjay/api": "workspace:*"
+  }
+}

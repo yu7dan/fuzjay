@@ -1,0 +1,6 @@
+export { latestTip, pathTo, reachable, tipsAmong } from './branches.js'
+export { compareEvents } from './event-order.js'
+export { foldSessionGraphs } from './session-graph.js'
+export type { RecordHasher, RecordNode, SessionGraph } from './session-graph.js'
+export { planSessionSync } from './sync-plan.js'
+export type { SessionSyncPlan } from './sync-plan.js'
