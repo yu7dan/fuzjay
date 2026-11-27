@@ -18,6 +18,15 @@ export interface AgentCapabilities {
   readonly guestRedirect: boolean
 }
 
+/** What happened in one record, in one short line (for awareness across devices and agents). */
+export type ActivityKind = 'prompt' | 'reply' | 'edit' | 'read' | 'command'
+
+export interface ActivityItem {
+  readonly kind: ActivityKind
+  /** At most ~160 characters, single line. */
+  readonly text: string
+}
+
 /** Everything an adapter may touch. Adapters never import `node:fs` directly. */
 export interface AgentContext {
   readonly fs: FileSystem
@@ -64,6 +73,23 @@ export interface ResumeCommand {
   readonly env: Readonly<Record<string, string>>
 }
 
+/** How to run Fuzjay's hook shim (absolute paths). */
+export interface HookLauncher {
+  readonly program: string
+  readonly args: readonly string[]
+}
+
+/**
+ * Registering Fuzjay's awareness hooks in an agent's own settings. Entries Fuzjay adds must be
+ * recognisable (they run the hook shim) so that enabling twice is a no-op and disabling removes
+ * exactly them, never the user's own hooks or settings.
+ */
+export interface AwarenessIntegration {
+  enable(ctx: AgentContext, install: AgentInstall, launcher: HookLauncher): Promise<void>
+  disable(ctx: AgentContext, install: AgentInstall): Promise<void>
+  isEnabled(ctx: AgentContext, install: AgentInstall): Promise<boolean>
+}
+
 /**
  * The contract every agent integration implements.
  * Record conversion functions are pure and must round-trip:
@@ -87,6 +113,12 @@ export interface AgentAdapter {
   sessionFile(install: AgentInstall, ref: SessionRef, cwd: string, createdAtMs: number): string
   /** Rewrite portable records so they belong to a new native session ID (forks). */
   rebaseRecords?(records: readonly string[], newNativeId: string): readonly string[]
+
+  /** Present when the agent can receive awareness context (deep tier). */
+  readonly awareness?: AwarenessIntegration
+
+  /** One-line summary of a record, or `null` for bookkeeping records. Pure; works on any form. */
+  describeRecord?(record: string): ActivityItem | null
 
   resumeCommand(install: AgentInstall, ref: SessionRef, cwd: string): ResumeCommand
   /**

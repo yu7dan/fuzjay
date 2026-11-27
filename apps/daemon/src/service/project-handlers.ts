@@ -15,6 +15,7 @@ import {
   type UnlockedDevice,
 } from '@fuzjay/engine'
 import { parseProjectId } from '@fuzjay/protocol'
+import { refreshAwareness } from './awareness.js'
 import { notReady, toApiError, type DaemonContext } from './daemon-context.js'
 
 interface Ready {
@@ -68,6 +69,7 @@ export async function syncHandler(ctx: DaemonContext, p: ApiParams<'sync.now'>):
       await ctx.peers?.notifyAll({ from: r.unlocked.device, project: mount.id, lastSeq: report.value.lastSeq })
     }
     summaries.push(summarize(mount, report.value))
+    await refreshAwareness(ctx, mount)
   }
   ctx.lastSyncAtMs = Date.now()
   return ok(summaries)

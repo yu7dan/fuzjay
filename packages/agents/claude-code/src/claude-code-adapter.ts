@@ -1,4 +1,6 @@
 import type { AgentAdapter } from '@fuzjay/contracts'
+import { describeRecord } from './claude-activity.js'
+import { claudeAwareness } from './claude-awareness.js'
 import { sessionFilePath } from './claude-layout.js'
 import { resumeCommand, tempArtifacts } from './claude-launch.js'
 import { rebaseRecords, toNative, toPortable } from './claude-records.js'
@@ -21,6 +23,8 @@ export const claudeCodeAdapter: AgentAdapter = {
   toNative,
   sessionFile: (install, ref, cwd) => sessionFilePath(install.os, install.dataDir, cwd, ref.nativeId),
   rebaseRecords,
+  describeRecord,
+  awareness: claudeAwareness,
   resumeCommand,
   tempArtifacts,
 }

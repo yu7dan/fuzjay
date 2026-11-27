@@ -1,0 +1,6 @@
+export { collectActivity } from './activity.js'
+export type { ActivityEntry } from './activity.js'
+export { buildDigest } from './digest.js'
+export type { Digest, DigestInput } from './digest.js'
+export { projectAwareness } from './project-awareness.js'
+export type { ProjectAwareness } from './project-awareness.js'

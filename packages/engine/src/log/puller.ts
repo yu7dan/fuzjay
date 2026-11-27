@@ -60,14 +60,16 @@ async function pullPreferringPeer(rt: ProjectRuntime, device: DeviceRecord, peer
 /** Returns the number of new events, or why the device's data was rejected. */
 async function pullDevice(rt: ProjectRuntime, device: DeviceRecord, source: FileSource): Promise<number | string> {
   const target = await verifiedHeadSeq(rt, device, source)
-  return typeof target === 'number' ? followChain(rt, { device, source }, target) : target
+  if (typeof target !== 'number') return target
+  return target === 0 ? 0 : followChain(rt, { device, source }, target)
 }
 
 /** The last sequence number `device` has published, if its HEAD is present and authentic. */
 async function verifiedHeadSeq(rt: ProjectRuntime, device: DeviceRecord, source: FileSource): Promise<number | string> {
   const bytes = await source.get(StorageKeys.head(rt.project, device.device))
-  const head = bytes === null ? null : decodeHeadFile(bytes)
-  if (!head?.ok) return 'missing or malformed HEAD'
+  if (bytes === null) return 0 // nothing published yet (or mid-publish: HEAD is written last)
+  const head = decodeHeadFile(bytes)
+  if (!head.ok) return 'malformed HEAD'
   return verifyHead(head.value, device.signingKey) ? head.value.head.lastSeq : 'HEAD signature invalid'
 }
 

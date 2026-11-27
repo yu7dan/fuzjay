@@ -13,5 +13,8 @@
   "dependencies": {
     "@fuzjay/std": "workspace:*",
     "@fuzjay/api": "workspace:*"
+  },
+  "bin": {
+    "fuzjay-hook": "./dist/fuzjay-hook.mjs"
   }
 }

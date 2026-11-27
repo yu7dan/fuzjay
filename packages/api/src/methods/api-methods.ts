@@ -85,6 +85,17 @@ export interface ApiMethods {
   'sync.now': Method<{ projectId?: string }, readonly SyncSummary[]>
   'sessions.list': Method<{ projectId: string }, readonly SessionInfo[]>
   'sessions.resume': Method<{ projectId: string; key: string }, ResumeInfo>
+  /**
+   * Called by agent hooks: what this session should know about the rest of the project.
+   * Each call advances the session's delivery cursor, so nothing is told twice.
+   */
+  'awareness.digest': Method<
+    { cwd: string; agent: string; nativeId: string; event: 'SessionStart' | 'UserPromptSubmit' },
+    { context: string | null }
+  >
+  'awareness.status': Method<NoParams, AwarenessStatus>
+  /** Install or remove Fuzjay's hooks in every installed agent that supports them. */
+  'awareness.set': Method<{ enabled: boolean }, AwarenessStatus>
   /** Approving device: create a one-time pairing code (valid 10 minutes). */
   'pair.offer': Method<NoParams, { code: string; expiresAtMs: number }>
   /** Approving device: wait for a device to use the code. `null` when nothing arrived in time. */
@@ -94,6 +105,10 @@ export interface ApiMethods {
   'pair.prepare': Method<{ storagePath: string; code: string; deviceName: string; agentEnv?: AgentEnv }, { sas: string }>
   /** New device: wait for the approving device's decision. */
   'pair.finish': Method<NoParams, { device: string }>
+}
+
+export interface AwarenessStatus {
+  readonly agents: readonly { readonly agent: string; readonly name: string; readonly supported: boolean; readonly enabled: boolean }[]
 }
 
 export interface PairRequestInfo {

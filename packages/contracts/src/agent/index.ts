@@ -1,8 +1,12 @@
 export type {
+  ActivityItem,
+  ActivityKind,
   AgentAdapter,
   AgentCapabilities,
   AgentContext,
   AgentInstall,
+  AwarenessIntegration,
+  HookLauncher,
   CaptureStrategy,
   InjectChannel,
   LocalSession,
