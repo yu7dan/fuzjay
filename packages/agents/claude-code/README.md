@@ -8,6 +8,7 @@ Claude Code adapter.
 - Materialization, resume command, SessionStart / UserPromptSubmit injection
 - Configuration scope partitioning and managed-entry detection
 - Registering Fuzjay's MCP server in the user-scope `.claude.json`
+- Read-only diagnosis of how this device reaches a model (login, API key or local gateway)
 
 ## Does not own
 

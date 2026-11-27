@@ -1,5 +1,5 @@
 import type { TailCursor } from '@fuzjay/adapter-kit'
-import type { ProjectId, RecordId, SegmentHash } from '@fuzjay/protocol'
+import type { ChunkId, ProjectId, RecordId, SegmentHash } from '@fuzjay/protocol'
 import type { EnginePorts } from '../ports.js'
 import { localPath, readJsonFile, writeJsonFile } from './local-files.js'
 
@@ -26,6 +26,8 @@ export interface WorkspaceSyncState {
 export interface ProjectState {
   readonly v: 1
   workspace?: WorkspaceSyncState
+  /** Last synced version of each agent file (`agent/path` → chunk ID, `null` once deleted). */
+  agentFiles?: Record<string, ChunkId | null>
   /** Verified end of each remote device's chain. */
   remotes: Record<string, { readonly lastSeq: number; readonly hash: SegmentHash }>
   sessions: Record<string, SessionState>

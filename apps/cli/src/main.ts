@@ -1,14 +1,16 @@
 import { parseArgs } from 'node:util'
 import { add, mount, projects, sync } from './commands/project-commands.js'
 import { init, join, status } from './commands/account-commands.js'
+import { agents } from './commands/agent-commands.js'
 import type { Command } from './commands/command.js'
 import { awareness } from './commands/awareness-command.js'
+import { env } from './commands/environment-command.js'
 import { pair } from './commands/pair-commands.js'
 import { resume, sessions } from './commands/session-commands.js'
 import { connectDaemon, startDaemon, stopDaemon } from './daemon-link.js'
 import { fail, print, style } from './terminal.js'
 
-const COMMANDS: Readonly<Record<string, Command>> = { init, join, pair, awareness, status, projects, add, mount, sync, sessions, resume }
+const COMMANDS: Readonly<Record<string, Command>> = { init, join, pair, awareness, status, projects, add, mount, sync, sessions, resume, agents, env }
 
 const HELP = `${style.bold('fuzjay')} — continue your AI-agent work on any machine
 
@@ -24,10 +26,14 @@ ${style.bold('Projects')}
   fuzjay projects                       list projects
   fuzjay mount <id> [path]              put an existing project on this device
   fuzjay sync [--project <id>]          sync now (the daemon also syncs every 15 s)
+  fuzjay env                            what the project needs and what this device has
 
 ${style.bold('Sessions')}
   fuzjay sessions                       sessions of the project you are in
   fuzjay resume <session>               continue a session here, in its own agent
+
+${style.bold('Agents')}
+  fuzjay agents                         how each agent reaches a model on this device
 
 ${style.bold('Awareness')}
   fuzjay awareness enable | disable     tell your agents what happened on your other devices

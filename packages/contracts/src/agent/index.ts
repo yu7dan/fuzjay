@@ -11,6 +11,8 @@ export type {
   CaptureStrategy,
   InjectChannel,
   LocalSession,
+  ModelAccess,
+  ModelAccessKind,
   PathMap,
   ResumeCommand,
   ShellKind,

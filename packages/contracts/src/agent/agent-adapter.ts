@@ -18,6 +18,20 @@ export interface AgentCapabilities {
   readonly guestRedirect: boolean
 }
 
+/** How this device can reach a model for the agent. */
+export type ModelAccessKind = 'login' | 'api-key' | 'gateway' | 'none'
+
+/** What this device can tell about the agent's model access. Never contains secrets. */
+export interface ModelAccess {
+  readonly kind: ModelAccessKind
+  /** Ready to talk to a model as far as this device can tell. */
+  readonly ready: boolean
+  /** One plain-English sentence for the user; never contains secrets. */
+  readonly detail: string
+  /** What to do when not ready, e.g. "Run `claude login`". */
+  readonly fix?: string
+}
+
 /** What happened in one record, in one short line (for awareness across devices and agents). */
 export type ActivityKind = 'prompt' | 'reply' | 'edit' | 'read' | 'command'
 
@@ -32,6 +46,8 @@ export interface AgentContext {
   readonly fs: FileSystem
   readonly platform: PlatformInfo
   readonly env: Readonly<Record<string, string | undefined>>
+  /** "Is this local gateway answering?" The daemon backs it with a short HTTP GET. */
+  readonly probe?: (url: string) => Promise<boolean>
 }
 
 export interface AgentInstall {
@@ -115,6 +131,12 @@ export interface AgentAdapter {
   /** One portable record → native form for this device. */
   toNative(record: string, paths: PathMap): string
 
+  /**
+   * The folder where the agent keeps files about this project outside the project itself
+   * (Claude Code: project memory). Synced like sessions; `undefined` when the agent has none.
+   */
+  projectFilesDir?(install: AgentInstall, projectRoot: string): string
+
   /** Where a session's file must live on this device for the agent to find it. */
   sessionFile(install: AgentInstall, ref: SessionRef, cwd: string, createdAtMs: number): string
   /** Rewrite portable records so they belong to a new native session ID (forks). */
@@ -122,6 +144,9 @@ export interface AgentAdapter {
 
   /** Present when the agent can receive awareness context (deep tier). */
   readonly awareness?: AwarenessIntegration
+
+  /** How this device can reach a model for the agent. Read-only: it never changes login state. */
+  modelAccess?(ctx: AgentContext, install: AgentInstall): Promise<ModelAccess>
 
   /** One-line summary of a record, or `null` for bookkeeping records. Pure; works on any form. */
   describeRecord?(record: string): ActivityItem | null

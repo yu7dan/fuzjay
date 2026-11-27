@@ -6,6 +6,7 @@ The daemon: the only assembly point in the repository; it wires ports to impleme
 - Dependency assembly, lifecycle management, autostart
 - The local API server
 - Health checks and observability
+- Read-only model-access probes and project environment plans
 
 ## Does not own
 - Business logic itself (→ core, engine)

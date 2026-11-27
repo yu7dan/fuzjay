@@ -1,5 +1,5 @@
 import type { ChunkId, DeviceId, RecordId } from '../ids/index.js'
-import type { SessionRef } from '../session/index.js'
+import type { AgentKind, SessionRef } from '../session/index.js'
 
 /**
  * Events are the immutable unit of sync. Each device numbers its own events
@@ -54,6 +54,19 @@ export interface WorkspaceSnapshotBody {
   readonly base: string | null
 }
 
+/**
+ * A file an agent keeps for this project outside the project folder (e.g. Claude Code's project
+ * memory). Text is stored in portable form; `chunk: null` means the file was deleted.
+ */
+export interface AgentFileBody {
+  readonly agent: AgentKind
+  /** Relative to the agent's per-project area, `/` separators. */
+  readonly path: string
+  readonly chunk: ChunkId | null
+  /** The version this change was made on top of (`null` for a new file). */
+  readonly base: ChunkId | null
+}
+
 export interface ProjectDeclareBody {
   readonly name: string
   readonly gitRemote: string | null
@@ -80,6 +93,7 @@ export type SessionAppendEvent = EventOf<'session.append', SessionAppendBody>
 export type SessionDeclareEvent = EventOf<'session.declare', SessionDeclareBody>
 export type ProjectDeclareEvent = EventOf<'project.declare', ProjectDeclareBody>
 export type WorkspaceSnapshotEvent = EventOf<'workspace.snapshot', WorkspaceSnapshotBody>
+export type AgentFileEvent = EventOf<'agent.file', AgentFileBody>
 export type ProjectMountEvent = EventOf<'project.mount', ProjectMountBody>
 export type DeviceAnnounceEvent = EventOf<'device.announce', DeviceAnnounceBody>
 
@@ -87,6 +101,7 @@ export type FuzjayEvent =
   | SessionAppendEvent
   | SessionDeclareEvent
   | WorkspaceSnapshotEvent
+  | AgentFileEvent
   | ProjectDeclareEvent
   | ProjectMountEvent
   | DeviceAnnounceEvent

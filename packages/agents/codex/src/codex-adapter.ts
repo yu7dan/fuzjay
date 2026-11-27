@@ -1,4 +1,5 @@
 import type { AgentAdapter } from '@fuzjay/contracts'
+import { codexModelAccess } from './codex-access.js'
 import { describeRecord } from './codex-activity.js'
 import { codexAwareness } from './codex-awareness.js'
 import { sessionFilePath } from './codex-layout.js'
@@ -27,6 +28,7 @@ export const codexAdapter: AgentAdapter = {
   rebaseRecords,
   describeRecord,
   awareness: codexAwareness,
+  modelAccess: codexModelAccess,
   resumeCommand,
   tempArtifacts,
 }

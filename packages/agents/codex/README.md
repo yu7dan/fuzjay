@@ -9,6 +9,7 @@ Codex adapter.
 - Materialization, resume command and session rebasing
 - Activity summaries from rollout records
 - Registering Fuzjay's MCP server in `config.toml`
+- Read-only diagnosis of how this device reaches a model (login, API key or local gateway)
 
 ## Does not own
 

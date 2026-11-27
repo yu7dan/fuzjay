@@ -1,5 +1,6 @@
 export { AGENT_ENV_KEYS } from './api-methods.js'
 export type {
+  AgentAccessInfo,
   AgentEnv,
   ApiError,
   ApiMethod,
@@ -9,8 +10,12 @@ export type {
   AvailableProjectInfo,
   AwarenessStatus,
   DaemonStatus,
+  EnvironmentPlan,
+  ModelAccess,
+  ModelAccessKind,
   MountedProjectInfo,
   PairRequestInfo,
+  Requirement,
   ResumeInfo,
   SessionInfo,
   SyncSummary,

@@ -7,6 +7,8 @@ import { createProject } from '../project/index.js'
 import { capture, describeSessions, restore, type RestoreReport, type SessionDescription } from '../sessions/index.js'
 import type { UnlockedDevice } from '../vault/index.js'
 import { followWorkspace, publishWorkspace, type WorkspaceStatus } from '../workspace/index.js'
+import { publishAgentFiles, restoreAgentFiles, type AgentFilesReport } from '../agent-files/index.js'
+import { sessionView } from '../sessions/session-context.js'
 import { saveMount, type MountedProject } from './mounts.js'
 
 type OpenError = FuzjayError<'FJ-CRYPTO-002' | 'FJ-VAULT-001' | 'FJ-VAULT-002'>
@@ -20,6 +22,8 @@ export interface SyncReport {
   readonly restored: RestoreReport
   /** Uncommitted work: whether this device published its own, and what happened to others'. */
   readonly workspace: { readonly published: boolean; readonly status: WorkspaceStatus }
+  /** Files agents keep about the project (e.g. memory). */
+  readonly agentFiles: AgentFilesReport & { readonly published: number }
 }
 
 /** Start syncing a local directory as a new project. */
@@ -65,11 +69,15 @@ export async function syncProject(
     const restored = await restore(rt)
     // First adopt other devices' work, then publish this device's own on top of it (accurate base).
     const status = await followWorkspace(rt)
+    const view = await sessionView(rt)
+    const filesRestored = await restoreAgentFiles(rt, view)
     const workspacePublished = await publishWorkspace(rt)
-    if (workspacePublished) published += await publish(rt)
+    const filesPublished = await publishAgentFiles(rt, view)
+    if (workspacePublished || filesPublished > 0) published += await publish(rt)
     const workspace = { published: workspacePublished, status }
+    const agentFiles = { ...filesRestored, published: filesPublished }
     const lastSeq = Math.max(0, ...rt.events.filter((e) => e.device === unlocked.device).map((e) => e.seq))
-    return ok({ captured, published, lastSeq, pulled, restored, workspace })
+    return ok({ captured, published, lastSeq, pulled, restored, workspace, agentFiles })
   } finally {
     await saveProject(rt)
   }

@@ -46,6 +46,7 @@ const BODY_SCHEMAS = {
     fingerprint: v.string(),
     base: v.nullable(v.string()),
   }),
+  'agent.file': v.object({ agent: agentKind, path: v.string(), chunk: v.nullable(chunkId), base: v.nullable(chunkId) }),
   'project.declare': v.object({ name: v.string(), gitRemote: v.nullable(v.string()) }),
   'project.mount': v.object({ os, nativeRoot: v.string() }),
   'device.announce': v.object({ name: v.string(), os, signingKey: v.string(), boxKey: v.string() }),

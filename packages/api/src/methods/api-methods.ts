@@ -62,6 +62,39 @@ export type AgentEnv = Readonly<Record<string, string>>
 /** Environment variables that relocate an agent's data directory. */
 export const AGENT_ENV_KEYS: readonly string[] = ['CLAUDE_CONFIG_DIR', 'CODEX_HOME']
 
+/** How this device can reach a model for an agent. Mirrors the adapter contract; no secrets. */
+export type ModelAccessKind = 'login' | 'api-key' | 'gateway' | 'none'
+
+export interface ModelAccess {
+  readonly kind: ModelAccessKind
+  readonly ready: boolean
+  /** One plain-English sentence for the user; never contains secrets. */
+  readonly detail: string
+  readonly fix?: string
+}
+
+export interface AgentAccessInfo {
+  readonly agent: string
+  readonly name: string
+  readonly access: ModelAccess
+}
+
+/** One thing a project needs before its agents can run here. */
+export interface Requirement {
+  readonly name: string
+  readonly wanted: string | null
+  readonly found: string | null
+  readonly ok: boolean
+  /** Where the requirement came from, e.g. `pyproject.toml requires-python`. */
+  readonly source: string
+  /** A command that installs the tool on this OS, when it is missing. */
+  readonly install?: string
+}
+
+export interface EnvironmentPlan {
+  readonly requirements: readonly Requirement[]
+}
+
 interface Method<P, R> {
   readonly params: P
   readonly result: R
@@ -82,6 +115,8 @@ export interface ApiMethods {
   'projects.list': Method<NoParams, { mounted: readonly MountedProjectInfo[]; available: readonly AvailableProjectInfo[] }>
   'projects.add': Method<{ root: string; name: string }, MountedProjectInfo>
   'projects.mount': Method<{ id: string; root: string }, MountedProjectInfo>
+  /** Read-only look at what the mounted project needs from this device (tools and versions). */
+  'project.environment': Method<{ projectId: string }, EnvironmentPlan>
   'sync.now': Method<{ projectId?: string }, readonly SyncSummary[]>
   'sessions.list': Method<{ projectId: string }, readonly SessionInfo[]>
   'sessions.resume': Method<{ projectId: string; key: string }, ResumeInfo>
@@ -101,6 +136,8 @@ export interface ApiMethods {
   'awareness.status': Method<NoParams, AwarenessStatus>
   /** Install or remove Fuzjay's hooks in every installed agent that supports them. */
   'awareness.set': Method<{ enabled: boolean }, AwarenessStatus>
+  /** Read-only diagnosis of how each installed agent reaches a model on this device. */
+  'agents.access': Method<NoParams, readonly AgentAccessInfo[]>
   /** Approving device: create a one-time pairing code (valid 10 minutes). */
   'pair.offer': Method<NoParams, { code: string; expiresAtMs: number }>
   /** Approving device: wait for a device to use the code. `null` when nothing arrived in time. */
