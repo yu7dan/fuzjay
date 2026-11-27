@@ -5,7 +5,13 @@ import type { GitAuthor } from './git-author.js'
 import { runGit } from './git-command.js'
 
 const COMMIT_MESSAGE = 'fuzjay: sync storage'
-const MAX_PUSH_ATTEMPTS = 3
+const MAX_PUSH_ATTEMPTS = 6
+/**
+ * Two devices pushing at the same instant can fail on the remote's ref lock rather than with a
+ * plain rejection; retrying immediately just collides again. Back off with jitter instead.
+ */
+const backoff = (attempt: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt * (0.5 + Math.random())))
 
 export interface GitSyncOptions {
   readonly workdir: string
@@ -160,6 +166,7 @@ async function pushPending(state: SyncState): Promise<void> {
       return
     }
     if (attempt === MAX_PUSH_ATTEMPTS - 1) return
+    await backoff(attempt)
     if (!(await runGit(state.options.workdir, pullArgs(state))).ok) {
       await runGit(state.options.workdir, ['rebase', '--abort'])
       return

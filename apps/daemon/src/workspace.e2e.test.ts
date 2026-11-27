@@ -25,7 +25,8 @@ const sync = async (d: TestDevice) => {
   if (!report.ok) throw new Error(report.error.code)
   return report.value.workspace
 }
-const read = (d: TestDevice, path: string) => readFile(join(d.root, path), 'utf8')
+/** Git on Windows checks files out with CRLF (core.autocrlf); compare content, not line endings. */
+const read = async (d: TestDevice, path: string) => (await readFile(join(d.root, path), 'utf8')).replace(/\r\n/g, '\n')
 
 describe.skipIf(!hasGit)('workspace sync on real Git repositories', () => {
   beforeAll(async () => {

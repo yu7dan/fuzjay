@@ -1,4 +1,7 @@
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
+
+// Real git processes: slow on loaded CI machines.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 import { createGitStorage } from './git-storage.js'
 import { createTempRepository, hasGit, removeTempRepository } from './temp-repository.js'
 

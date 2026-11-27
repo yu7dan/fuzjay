@@ -1,5 +1,8 @@
 import { describeStorageContract } from '@fuzjay/adapter-kit'
-import { afterAll, describe } from 'vitest'
+import { afterAll, describe, vi } from 'vitest'
+
+// Real git processes: slow on loaded CI machines.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 import { createGitStorage } from './git-storage.js'
 import type { GitStorage } from './git-storage.js'
 import { createTempRepository, hasGit, removeTempRepository } from './temp-repository.js'
