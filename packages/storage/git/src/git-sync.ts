@@ -77,12 +77,17 @@ function enqueue(state: SyncState, task: () => Promise<void>): Promise<void> {
   return run
 }
 
-/** Rebase onto the tracked branch, or onto the explicit branch when one was configured. */
+/**
+ * Rebase onto the tracked branch, or onto the explicit branch when one was configured. Rebasing
+ * rewrites commits, so it needs an identity too: a fresh machine may have no global git identity,
+ * and without ours the rebase would fail and this device's work would never reach the remote.
+ */
 function pullArgs(state: SyncState): string[] {
   const { branch } = state.options
+  const identity = authorConfigArgs(state.options.author)
   return branch === null
-    ? ['pull', '--rebase', '--quiet']
-    : ['pull', '--rebase', '--quiet', 'origin', branch]
+    ? [...identity, 'pull', '--rebase', '--quiet']
+    : [...identity, 'pull', '--rebase', '--quiet', 'origin', branch]
 }
 
 async function pullNow(state: SyncState): Promise<void> {
