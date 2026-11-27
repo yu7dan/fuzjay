@@ -1,0 +1,86 @@
+/**
+ * The local API between the daemon and every front end (CLI, MCP server, hook shim, desktop).
+ * One table maps each method to its params and result, so both sides are checked at compile time.
+ * All values are plain JSON.
+ */
+export interface MountedProjectInfo {
+  readonly id: string
+  readonly name: string
+  readonly root: string
+}
+
+export interface AvailableProjectInfo {
+  readonly id: string
+  readonly name: string
+}
+
+export interface SessionInfo {
+  /** `agent:nativeId`, stable across devices. */
+  readonly key: string
+  readonly agent: string
+  readonly nativeId: string
+  /** Native path of the local session file; `null` if not on this device yet. */
+  readonly file: string | null
+  readonly records: number
+  /** Number of remote branches that diverge from this device's copy. */
+  readonly divergentBranches: number
+}
+
+export interface ResumeInfo {
+  readonly program: string
+  readonly args: readonly string[]
+  readonly cwd: string
+  readonly env: Readonly<Record<string, string>>
+}
+
+export interface SyncSummary {
+  readonly projectId: string
+  readonly captured: number
+  readonly published: number
+  readonly pulled: number
+  readonly created: number
+  readonly appended: number
+  readonly busy: number
+  readonly diverged: number
+  readonly rejected: readonly { readonly device: string; readonly reason: string }[]
+}
+
+export interface DaemonStatus {
+  readonly version: string
+  readonly device: string | null
+  readonly storage: string | null
+  readonly projects: number
+  readonly lastSyncAtMs: number | null
+}
+
+interface Method<P, R> {
+  readonly params: P
+  readonly result: R
+}
+
+type NoParams = Readonly<Record<string, never>>
+
+export interface ApiMethods {
+  status: Method<NoParams, DaemonStatus>
+  'account.create': Method<{ storagePath: string; password: string; deviceName: string }, { device: string; recoveryCode: string }>
+  'account.join': Method<
+    { storagePath: string; deviceName: string; password?: string; recoveryCode?: string },
+    { device: string }
+  >
+  'projects.list': Method<NoParams, { mounted: readonly MountedProjectInfo[]; available: readonly AvailableProjectInfo[] }>
+  'projects.add': Method<{ root: string; name: string }, MountedProjectInfo>
+  'projects.mount': Method<{ id: string; root: string }, MountedProjectInfo>
+  'sync.now': Method<{ projectId?: string }, readonly SyncSummary[]>
+  'sessions.list': Method<{ projectId: string }, readonly SessionInfo[]>
+  'sessions.resume': Method<{ projectId: string; key: string }, ResumeInfo>
+}
+
+export type ApiMethod = keyof ApiMethods
+export type ApiParams<M extends ApiMethod> = ApiMethods[M]['params']
+export type ApiResult<M extends ApiMethod> = ApiMethods[M]['result']
+
+/** Every failure crossing the API carries a stable code (an `FJ-…` error code or `FJ-API-…`). */
+export interface ApiError {
+  readonly code: string
+  readonly message: string
+}

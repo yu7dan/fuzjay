@@ -1,0 +1,6 @@
+export { createAccount, joinAccount, unlockDevice } from './account.js'
+export type { JoinSecret, UnlockedDevice } from './account.js'
+export { decodeDeviceRecord, encodeDeviceRecord } from './device-record.js'
+export { loadDeviceRegistry } from './device-registry.js'
+export type { DeviceRecord } from './device-record.js'
+export { decodeJson, decodeSealed, encodeJson, encodeSealed } from './vault-codec.js'

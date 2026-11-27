@@ -1,6 +1,8 @@
 import type { Disposable } from './runtime.js'
 
 export interface FileStat {
+  /** `stat` works for directories too (agents are detected by their data directory). */
+  readonly kind: 'file' | 'directory'
   readonly size: number
   readonly mtimeMs: number
   /** Stable per-file identity (inode / file index), to notice a file being replaced. */

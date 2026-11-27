@@ -1,1 +1,7 @@
-export {}
+export * from './device/index.js'
+export type { EnginePorts } from './ports.js'
+export { listProjects } from './project/index.js'
+export type { ProjectInfo } from './project/index.js'
+export { createAccount, joinAccount, unlockDevice } from './vault/index.js'
+export type { JoinSecret, UnlockedDevice } from './vault/index.js'
+export type { SessionDescription } from './sessions/index.js'

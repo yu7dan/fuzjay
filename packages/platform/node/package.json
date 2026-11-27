@@ -14,5 +14,8 @@
     "@fuzjay/std": "workspace:*",
     "@fuzjay/protocol": "workspace:*",
     "@fuzjay/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@fuzjay/adapter-kit": "workspace:*"
   }
 }

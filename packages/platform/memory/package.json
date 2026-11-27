@@ -1,0 +1,21 @@
+{
+  "name": "@fuzjay/platform-memory",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@fuzjay/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@fuzjay/contracts": "workspace:*",
+    "@fuzjay/protocol": "workspace:*",
+    "@fuzjay/std": "workspace:*"
+  },
+  "devDependencies": {
+    "@fuzjay/adapter-kit": "workspace:*"
+  }
+}

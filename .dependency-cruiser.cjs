@@ -9,7 +9,7 @@ const LAYERS = [
   { name: 'contracts', path: 'packages/contracts', may: ['std', 'protocol'] },
   { name: 'core', path: 'packages/core', may: ['std', 'protocol', 'crypto', 'contracts'] },
   { name: 'adapter-kit', path: 'packages/adapter-kit', may: ['std', 'protocol', 'contracts'] },
-  { name: 'engine', path: 'packages/engine', may: ['std', 'protocol', 'crypto', 'contracts', 'core'] },
+  { name: 'engine', path: 'packages/engine', may: ['std', 'protocol', 'crypto', 'contracts', 'core', 'adapter-kit'] },
   { name: 'api', path: 'packages/api', may: ['std', 'protocol'] },
   ...['agents', 'storage', 'transport', 'platform'].map((kind) => ({
     name: kind,

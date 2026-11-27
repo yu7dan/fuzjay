@@ -383,6 +383,9 @@ importers:
 
   packages/engine:
     dependencies:
+      '@fuzjay/adapter-kit':
+        specifier: workspace:*
+        version: link:../adapter-kit
       '@fuzjay/contracts':
         specifier: workspace:*
         version: link:../contracts
@@ -398,6 +401,25 @@ importers:
       '@fuzjay/std':
         specifier: workspace:*
         version: link:../std
+      valibot:
+        specifier: ^1.5.0
+        version: 1.5.0(typescript@6.0.3)
+
+  packages/platform/memory:
+    dependencies:
+      '@fuzjay/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
+      '@fuzjay/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
+      '@fuzjay/std':
+        specifier: workspace:*
+        version: link:../../std
+    devDependencies:
+      '@fuzjay/adapter-kit':
+        specifier: workspace:*
+        version: link:../../adapter-kit
 
   packages/platform/node:
     dependencies:
@@ -410,6 +432,10 @@ importers:
       '@fuzjay/std':
         specifier: workspace:*
         version: link:../../std
+    devDependencies:
+      '@fuzjay/adapter-kit':
+        specifier: workspace:*
+        version: link:../../adapter-kit
 
   packages/protocol:
     dependencies:
@@ -433,6 +459,10 @@ importers:
       '@fuzjay/std':
         specifier: workspace:*
         version: link:../../std
+    devDependencies:
+      '@fuzjay/adapter-kit':
+        specifier: workspace:*
+        version: link:../../adapter-kit
 
   packages/storage/git:
     dependencies:

@@ -22,6 +22,11 @@ export const ERROR_CODES = {
   'FJ-LOG-001': 'Events in a segment must have contiguous sequence numbers',
   'FJ-LOG-002': 'Gap in a device log: a segment is missing',
   'FJ-LOG-003': 'Broken hash chain: segment does not link to its predecessor',
+  'FJ-VAULT-001': 'Malformed vault file',
+  'FJ-VAULT-002': 'No account in this storage location',
+  'FJ-VAULT-003': 'This storage location already holds an account',
+  'FJ-VAULT-004': 'Device record failed authentication',
+  'FJ-VAULT-005': 'This device is not registered or not unlocked',
 } as const
 
 export type ErrorCode = keyof typeof ERROR_CODES

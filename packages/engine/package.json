@@ -11,10 +11,12 @@
     }
   },
   "dependencies": {
-    "@fuzjay/std": "workspace:*",
-    "@fuzjay/protocol": "workspace:*",
-    "@fuzjay/crypto": "workspace:*",
+    "@fuzjay/adapter-kit": "workspace:*",
     "@fuzjay/contracts": "workspace:*",
-    "@fuzjay/core": "workspace:*"
+    "@fuzjay/core": "workspace:*",
+    "@fuzjay/crypto": "workspace:*",
+    "@fuzjay/protocol": "workspace:*",
+    "@fuzjay/std": "workspace:*",
+    "valibot": "^1.5.0"
   }
 }

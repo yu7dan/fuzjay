@@ -8,7 +8,10 @@ import type { Disposable } from '../platform/index.js'
 export interface StorageBackend {
   /** Stable identifier, e.g. `folder:/Users/me/Dropbox/fuzjay`. */
   readonly id: string
-  /** Keys under `prefix` (recursive), in no particular order. */
+  /**
+   * Keys under `prefix` (recursive), in no particular order. `prefix` is a **path** prefix: `a/b`
+   * matches `a/b` and `a/b/…`, never `a/bc`. A trailing `/` is allowed and means the same.
+   */
   list(prefix: string): Promise<readonly string[]>
   get(key: string): Promise<Uint8Array | null>
   /** Must be atomic: a reader sees the old object or the new one, never a mix. */
