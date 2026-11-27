@@ -6,6 +6,7 @@ export type {
   AgentContext,
   AgentInstall,
   AwarenessIntegration,
+  AwarenessLaunchers,
   HookLauncher,
   CaptureStrategy,
   InjectChannel,

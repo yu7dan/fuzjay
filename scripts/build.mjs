@@ -7,6 +7,7 @@ const PROGRAMS = [
   { entry: 'apps/daemon/src/bin.ts', out: 'apps/daemon/dist/fuzjay-daemon.mjs' },
   { entry: 'apps/cli/src/bin.ts', out: 'apps/cli/dist/fuzjay.mjs' },
   { entry: 'apps/hook-shim/src/bin.ts', out: 'apps/hook-shim/dist/fuzjay-hook.mjs' },
+  { entry: 'apps/mcp/src/bin.ts', out: 'apps/mcp/dist/fuzjay-mcp.mjs' },
 ]
 
 for (const { entry, out } of PROGRAMS) {

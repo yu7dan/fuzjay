@@ -1,1 +1,5 @@
-export {}
+export { connectDaemon, dataDirFrom } from './daemon-link.js'
+export { main } from './main.js'
+export { createServer, serve } from './server.js'
+export { NOT_A_PROJECT_TEXT, NOT_RUNNING_TEXT, runActivity, runSessions } from './tools.js'
+export type { ActivityInput, ToolDeps } from './tools.js'

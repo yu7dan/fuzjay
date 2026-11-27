@@ -17,4 +17,6 @@ export type {
   SessionDeclareBody,
   SessionDeclareEvent,
   UnknownEvent,
+  WorkspaceSnapshotBody,
+  WorkspaceSnapshotEvent,
 } from './event-types.js'

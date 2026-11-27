@@ -1,4 +1,4 @@
-import type { DeviceId, RecordId } from '../ids/index.js'
+import type { ChunkId, DeviceId, RecordId } from '../ids/index.js'
 import type { SessionRef } from '../session/index.js'
 
 /**
@@ -37,6 +37,23 @@ export interface SessionDeclareBody {
   readonly createdAtMs: number
 }
 
+/**
+ * A device's uncommitted work in the project's Git repository, relative to `head`. Content lives in
+ * encrypted chunks. Published only when it changes.
+ */
+export interface WorkspaceSnapshotBody {
+  readonly head: string | null
+  readonly branch: string | null
+  /** Binary patch of tracked changes against `head` (`null` when there are none). */
+  readonly patch: ChunkId | null
+  /** Untracked, non-ignored files: project-relative path with `/` separators. */
+  readonly files: readonly { readonly path: string; readonly chunk: ChunkId }[]
+  /** Identity of the whole state (same state on two devices = same fingerprint). */
+  readonly fingerprint: string
+  /** The synced state this work was built on; lets devices tell "newer" from "concurrent". */
+  readonly base: string | null
+}
+
 export interface ProjectDeclareBody {
   readonly name: string
   readonly gitRemote: string | null
@@ -62,12 +79,14 @@ type EventOf<T extends string, B> = EventMeta & { readonly type: T; readonly bod
 export type SessionAppendEvent = EventOf<'session.append', SessionAppendBody>
 export type SessionDeclareEvent = EventOf<'session.declare', SessionDeclareBody>
 export type ProjectDeclareEvent = EventOf<'project.declare', ProjectDeclareBody>
+export type WorkspaceSnapshotEvent = EventOf<'workspace.snapshot', WorkspaceSnapshotBody>
 export type ProjectMountEvent = EventOf<'project.mount', ProjectMountBody>
 export type DeviceAnnounceEvent = EventOf<'device.announce', DeviceAnnounceBody>
 
 export type FuzjayEvent =
   | SessionAppendEvent
   | SessionDeclareEvent
+  | WorkspaceSnapshotEvent
   | ProjectDeclareEvent
   | ProjectMountEvent
   | DeviceAnnounceEvent

@@ -6,6 +6,7 @@ import type { EnginePorts } from '../ports.js'
 import { createProject } from '../project/index.js'
 import { capture, describeSessions, restore, type RestoreReport, type SessionDescription } from '../sessions/index.js'
 import type { UnlockedDevice } from '../vault/index.js'
+import { followWorkspace, publishWorkspace, type WorkspaceStatus } from '../workspace/index.js'
 import { saveMount, type MountedProject } from './mounts.js'
 
 type OpenError = FuzjayError<'FJ-CRYPTO-002' | 'FJ-VAULT-001' | 'FJ-VAULT-002'>
@@ -17,6 +18,8 @@ export interface SyncReport {
   readonly lastSeq: number
   readonly pulled: PullReport
   readonly restored: RestoreReport
+  /** Uncommitted work: whether this device published its own, and what happened to others'. */
+  readonly workspace: { readonly published: boolean; readonly status: WorkspaceStatus }
 }
 
 /** Start syncing a local directory as a new project. */
@@ -57,11 +60,16 @@ export async function syncProject(
   const rt = opened.value
   try {
     const captured = await capture(rt)
-    const published = await publish(rt)
+    let published = await publish(rt)
     const pulled = await pull(rt, peers)
     const restored = await restore(rt)
+    // First adopt other devices' work, then publish this device's own on top of it (accurate base).
+    const status = await followWorkspace(rt)
+    const workspacePublished = await publishWorkspace(rt)
+    if (workspacePublished) published += await publish(rt)
+    const workspace = { published: workspacePublished, status }
     const lastSeq = Math.max(0, ...rt.events.filter((e) => e.device === unlocked.device).map((e) => e.seq))
-    return ok({ captured, published, lastSeq, pulled, restored })
+    return ok({ captured, published, lastSeq, pulled, restored, workspace })
   } finally {
     await saveProject(rt)
   }

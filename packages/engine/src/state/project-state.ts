@@ -16,9 +16,16 @@ export interface SessionState {
   readonly ownWriteMtimeMs?: number
 }
 
+/** The workspace state this device last published or applied (its "synced" point). */
+export interface WorkspaceSyncState {
+  readonly fingerprint: string
+  readonly hlc: string | null
+}
+
 /** Device-local cache for one project. Never synced; safe to delete. */
 export interface ProjectState {
   readonly v: 1
+  workspace?: WorkspaceSyncState
   /** Verified end of each remote device's chain. */
   remotes: Record<string, { readonly lastSeq: number; readonly hash: SegmentHash }>
   sessions: Record<string, SessionState>

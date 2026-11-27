@@ -1,10 +1,12 @@
 import type { AgentAdapter } from '@fuzjay/contracts'
+import { describeRecord } from './codex-activity.js'
+import { codexAwareness } from './codex-awareness.js'
 import { sessionFilePath } from './codex-layout.js'
 import { resumeCommand, tempArtifacts } from './codex-launch.js'
 import { rebaseRecords, toNative, toPortable } from './codex-records.js'
 import { CODEX, detectInstall, listSessions } from './codex-sessions.js'
 
-/** Codex integration. It has no injection channels yet. */
+/** Codex integration. It has no hooks; MCP is its only awareness channel. */
 export const codexAdapter: AgentAdapter = {
   kind: CODEX,
   displayName: 'Codex',
@@ -12,7 +14,7 @@ export const codexAdapter: AgentAdapter = {
     capture: 'tail',
     resume: true,
     fork: true,
-    inject: [],
+    inject: ['mcp'],
     guestRedirect: true,
   },
   detect: detectInstall,
@@ -23,6 +25,8 @@ export const codexAdapter: AgentAdapter = {
   sessionFile: (install, ref, _cwd, createdAtMs) =>
     sessionFilePath(install.os, install.dataDir, ref.nativeId, createdAtMs),
   rebaseRecords,
+  describeRecord,
+  awareness: codexAwareness,
   resumeCommand,
   tempArtifacts,
 }

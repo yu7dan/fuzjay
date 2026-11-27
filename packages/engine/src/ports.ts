@@ -2,6 +2,7 @@ import type {
   AgentAdapter,
   Clock,
   FileSystem,
+  GitPort,
   KeyStore,
   Logger,
   PlatformInfo,
@@ -12,6 +13,7 @@ import type {
 /** Everything the engine needs from the outside world. The daemon wires real implementations. */
 export interface EnginePorts {
   readonly fs: FileSystem
+  readonly git: GitPort
   readonly storage: StorageBackend
   readonly keyStore: KeyStore
   readonly clock: Clock

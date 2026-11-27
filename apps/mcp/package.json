@@ -11,7 +11,11 @@
     }
   },
   "dependencies": {
+    "@fuzjay/api": "workspace:*",
     "@fuzjay/std": "workspace:*",
-    "@fuzjay/api": "workspace:*"
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "bin": {
+    "fuzjay-mcp": "./dist/fuzjay-mcp.mjs"
   }
 }

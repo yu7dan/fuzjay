@@ -7,6 +7,7 @@ import {
   createConsoleLogger,
   createFileKeyStore,
   createNodeFileSystem,
+  createNodeGit,
   createNodePlatform,
   createSystemClock,
 } from '@fuzjay/platform-node'
@@ -29,6 +30,7 @@ export const DEFAULT_ADAPTERS: readonly AgentAdapter[] = [claudeCodeAdapter, cod
 export function createNodePorts(options: NodePortsOptions): EnginePorts {
   return {
     fs: createNodeFileSystem(),
+    git: createNodeGit(),
     storage: createFolderStorage(options.storageRoot),
     keyStore: createFileKeyStore(join(options.dataDir, 'keys.json')),
     clock: createSystemClock(),

@@ -17,6 +17,7 @@ export const StorageKeys = {
   projectMeta: (p: ProjectId): string => `projects/${p}/meta.enc`,
   projectKey: (p: ProjectId, epoch: number): string => `projects/${p}/keys/epoch-${String(epoch)}.wrap`,
   logs: (p: ProjectId): string => `projects/${p}/logs/`,
+  chunk: (p: ProjectId, id: string): string => `projects/${p}/chunks/${id.slice(0, 2)}/${id}`,
   head: (p: ProjectId, d: DeviceId): string => `projects/${p}/logs/${d}/HEAD`,
   segments: (p: ProjectId, d: DeviceId): string => `projects/${p}/logs/${d}/seg/`,
   segment: (p: ProjectId, d: DeviceId, firstSeq: number): string =>

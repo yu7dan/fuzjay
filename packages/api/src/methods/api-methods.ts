@@ -93,6 +93,11 @@ export interface ApiMethods {
     { cwd: string; agent: string; nativeId: string; event: 'SessionStart' | 'UserPromptSubmit' },
     { context: string | null }
   >
+  /**
+   * Read-only look at recent activity in a project, across every device and every session.
+   * Unlike `awareness.digest` it never moves a delivery cursor; `limit` is a character budget.
+   */
+  'awareness.activity': Method<{ cwd: string; limit?: number }, { text: string | null }>
   'awareness.status': Method<NoParams, AwarenessStatus>
   /** Install or remove Fuzjay's hooks in every installed agent that supports them. */
   'awareness.set': Method<{ enabled: boolean }, AwarenessStatus>

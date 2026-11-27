@@ -7,7 +7,8 @@ import type { UnlockedDevice } from '../vault/index.js'
  * those is always current (it wrote them), even when the cloud drive has not uploaded them yet.
  */
 export function ownFilesService(ports: EnginePorts, unlocked: UnlockedDevice): PeerService {
-  const own = new RegExp(`^projects/[a-z0-9]+/logs/${unlocked.device}(/|$)`)
+  // Its own logs, plus chunks: content-addressed and encrypted, so serving any it holds is safe.
+  const own = new RegExp(`^projects/[a-z0-9]+/(logs/${unlocked.device}(/|$)|chunks/)`)
   return {
     list: async (prefix) => (await ports.storage.list(prefix)).filter((key) => own.test(key)),
     get: async (key) => (own.test(key) ? ports.storage.get(key) : null),

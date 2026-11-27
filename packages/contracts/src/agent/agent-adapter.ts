@@ -73,19 +73,25 @@ export interface ResumeCommand {
   readonly env: Readonly<Record<string, string>>
 }
 
-/** How to run Fuzjay's hook shim (absolute paths). */
+/** How to run one of Fuzjay's programs (absolute paths). */
 export interface HookLauncher {
   readonly program: string
   readonly args: readonly string[]
 }
 
+/** The programs an integration may register: the hook shim and the MCP server. */
+export interface AwarenessLaunchers {
+  readonly hook: HookLauncher
+  readonly mcp: HookLauncher
+}
+
 /**
- * Registering Fuzjay's awareness hooks in an agent's own settings. Entries Fuzjay adds must be
- * recognisable (they run the hook shim) so that enabling twice is a no-op and disabling removes
- * exactly them, never the user's own hooks or settings.
+ * Registering Fuzjay's awareness integrations in an agent's own settings. Entries Fuzjay adds must
+ * be recognisable (they run Fuzjay's programs) so that enabling twice is a no-op and disabling
+ * removes exactly them, never the user's own hooks, settings or other MCP servers.
  */
 export interface AwarenessIntegration {
-  enable(ctx: AgentContext, install: AgentInstall, launcher: HookLauncher): Promise<void>
+  enable(ctx: AgentContext, install: AgentInstall, launchers: AwarenessLaunchers): Promise<void>
   disable(ctx: AgentContext, install: AgentInstall): Promise<void>
   isEnabled(ctx: AgentContext, install: AgentInstall): Promise<boolean>
 }

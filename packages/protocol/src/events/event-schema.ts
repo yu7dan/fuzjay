@@ -2,7 +2,7 @@ import { err, ok, type Result } from '@fuzjay/std'
 import * as v from 'valibot'
 import { fuzjayError, type FuzjayError } from '../errors/index.js'
 import { decodeHlc } from '../hlc/index.js'
-import { parseDeviceId, parseRecordId, type DeviceId, type RecordId } from '../ids/index.js'
+import { parseChunkId, parseDeviceId, parseRecordId, type ChunkId, type DeviceId, type RecordId } from '../ids/index.js'
 import { parseAgentKind, type AgentKind } from '../session/index.js'
 import type { DecodedEvent, EventType, FuzjayEvent } from './event-types.js'
 
@@ -11,6 +11,7 @@ const branded = <T>(parse: (raw: string) => { ok: boolean }) =>
 
 const deviceId = branded<DeviceId>(parseDeviceId)
 const recordId = branded<RecordId>(parseRecordId)
+const chunkId = branded<ChunkId>(parseChunkId)
 const agentKind = branded<AgentKind>(parseAgentKind)
 const hlc = v.custom<string>((x) => typeof x === 'string' && decodeHlc(x).ok)
 const os = v.picklist(['darwin', 'win32', 'linux'])
@@ -36,6 +37,14 @@ const BODY_SCHEMAS = {
     session: sessionRef,
     after: v.nullable(recordId),
     lines: v.array(v.string()),
+  }),
+  'workspace.snapshot': v.object({
+    head: v.nullable(v.string()),
+    branch: v.nullable(v.string()),
+    patch: v.nullable(chunkId),
+    files: v.array(v.object({ path: v.string(), chunk: chunkId })),
+    fingerprint: v.string(),
+    base: v.nullable(v.string()),
   }),
   'project.declare': v.object({ name: v.string(), gitRemote: v.nullable(v.string()) }),
   'project.mount': v.object({ os, nativeRoot: v.string() }),

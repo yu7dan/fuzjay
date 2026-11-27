@@ -27,6 +27,8 @@ export const ERROR_CODES = {
   'FJ-VAULT-003': 'This storage location already holds an account',
   'FJ-VAULT-004': 'Device record failed authentication',
   'FJ-VAULT-005': 'This device is not registered or not unlocked',
+  'FJ-CHUNK-001': 'Chunk missing or unreadable',
+  'FJ-CHUNK-002': 'Chunk content does not match its ID',
 } as const
 
 export type ErrorCode = keyof typeof ERROR_CODES

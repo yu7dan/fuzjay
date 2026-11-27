@@ -1,4 +1,4 @@
-import type { Clock, FileSystem, KeyStore, Logger, PlatformInfo, Random, StorageBackend } from '@fuzjay/contracts'
+import type { Clock, FileSystem, GitPort, KeyStore, Logger, PlatformInfo, Random, StorageBackend } from '@fuzjay/contracts'
 import { deviceIdFor, generateDeviceKeys, initCrypto, openSealedForDevice, randomBytes } from '@fuzjay/crypto'
 import { toBase64Url } from '@fuzjay/protocol'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -7,6 +7,16 @@ import { StorageKeys } from '../storage-layout.js'
 import type { UnlockedDevice } from '../vault/account.js'
 import { loadDeviceRegistry } from '../vault/device-registry.js'
 import { completeApplicant, grantApplicant, prepareApplicant } from './pairing.js'
+
+/** Pairing never touches Git. */
+const NO_GIT: GitPort = {
+  root: () => Promise.resolve(null),
+  state: () => Promise.resolve({ head: null, branch: null, remoteUrl: null }),
+  diff: () => Promise.resolve(new Uint8Array()),
+  untracked: () => Promise.resolve([]),
+  canApply: () => Promise.resolve(false),
+  apply: () => Promise.resolve(false),
+}
 
 const NOW = 1_700_000_000_000
 
@@ -74,6 +84,7 @@ const platform: PlatformInfo = { os: 'linux', homeDir: '/home/test', tempDir: '/
 function makePorts(): EnginePorts {
   return {
     fs: fileSystem,
+    git: NO_GIT,
     storage: memoryStorage(),
     keyStore: memoryKeyStore(),
     clock,

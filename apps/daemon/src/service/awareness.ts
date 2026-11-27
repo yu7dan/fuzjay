@@ -30,20 +30,34 @@ async function mountFor(ctx: DaemonContext, cwd: string): Promise<MountedProject
   return (await listMounts(ctx.ports)).find((m) => here === m.root || here.startsWith(m.root + sep))
 }
 
+/** Short, stable device labels for the digest; the raw device ID is meaningless to an agent. */
+const deviceNamer =
+  (awareness: ProjectAwareness) =>
+  (device: string): string =>
+    awareness.deviceNames.get(device) ?? device.slice(0, 8)
+
+/** Load the cached awareness snapshot, refreshing it once after a daemon start. */
+async function awarenessFor(ctx: DaemonContext, cwd: string): Promise<ProjectAwareness | null> {
+  const mount = await mountFor(ctx, cwd)
+  if (mount === undefined) return null
+  if (!cache.has(mount.id)) await refreshAwareness(ctx, mount)
+  return cache.get(mount.id) ?? null
+}
+
+/** A session key no real session can have (`agent:nativeId` always carries a colon). */
+const NO_SESSION = ''
+
 /** Answer a hook: what this session has not been told yet, then move its cursor forward. */
 export async function digestHandler(
   ctx: DaemonContext,
   p: ApiParams<'awareness.digest'>,
 ): Promise<Result<ApiResult<'awareness.digest'>, ApiError>> {
   if (ctx.unlocked === null) return err(notReady())
-  const mount = await mountFor(ctx, p.cwd)
-  if (mount === undefined) return ok({ context: null })
-  if (!cache.has(mount.id)) await refreshAwareness(ctx, mount)
-  const awareness = cache.get(mount.id)
-  if (awareness === undefined) return ok({ context: null })
+  const awareness = await awarenessFor(ctx, p.cwd)
+  if (awareness === null) return ok({ context: null })
   const session = `${p.agent}:${p.nativeId}`
   const cursors = await loadCursors(ctx)
-  const name = (device: string): string => awareness.deviceNames.get(device) ?? device.slice(0, 8)
+  const name = deviceNamer(awareness)
   const digest = buildDigest({
     entries: awareness.entries,
     session,
@@ -55,4 +69,22 @@ export async function digestHandler(
     await writeFile(cursorsPath(ctx), JSON.stringify({ ...cursors, [session]: digest.latestHlc }), { mode: 0o600 })
   }
   return ok({ context: digest.text })
+}
+
+/** A read-only digest for a front end: every session, no cursor movement. */
+export async function activityHandler(
+  ctx: DaemonContext,
+  p: ApiParams<'awareness.activity'>,
+): Promise<Result<ApiResult<'awareness.activity'>, ApiError>> {
+  if (ctx.unlocked === null) return err(notReady())
+  const awareness = await awarenessFor(ctx, p.cwd)
+  if (awareness === null) return ok({ text: null })
+  const digest = buildDigest({
+    entries: awareness.entries,
+    session: NO_SESSION,
+    since: null,
+    deviceName: deviceNamer(awareness),
+    maxChars: p.limit ?? 3000,
+  })
+  return ok({ text: digest.text })
 }
