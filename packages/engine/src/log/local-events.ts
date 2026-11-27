@@ -1,5 +1,5 @@
 import { assert } from '@fuzjay/std'
-import { decodeHlc, encodeHlc, type FuzjayEvent, type HlcTimestamp } from '@fuzjay/protocol'
+import { decodeEvent, decodeHlc, encodeHlc, type FuzjayEvent, type HlcTimestamp } from '@fuzjay/protocol'
 import { initialTimestamp, tickLocal } from '@fuzjay/core'
 import { appendEventLog } from '../state/index.js'
 import type { ProjectRuntime } from './project-runtime.js'
@@ -21,7 +21,9 @@ export async function recordLocal(rt: ProjectRuntime, drafts: readonly EventDraf
     const next = tickLocal(clock, rt.ports.clock.nowMs())
     assert(next.ok, 'HLC counter overflow while stamping local events')
     clock = next.value
-    stamped.push({ v: 1, device: self, seq: ++seq, hlc: encodeHlc(clock), ...draft })
+    const event: FuzjayEvent = { v: 1, device: self, seq: ++seq, hlc: encodeHlc(clock), ...draft }
+    assertPublishable(event)
+    stamped.push(event)
   }
   await appendEventLog(rt.ports, rt.project, rt.events, stamped)
   return stamped
@@ -32,4 +34,13 @@ function latestClock(rt: ProjectRuntime): HlcTimestamp {
   const decoded = latest === null ? null : decodeHlc(latest)
   const base = decoded?.ok === true ? decoded.value : initialTimestamp(rt.unlocked.device)
   return { ...base, device: rt.unlocked.device }
+}
+
+/**
+ * Never record what other devices would reject: a malformed event poisons the whole segment it is
+ * published in. Running the same decoder the receivers use turns that into an immediate local bug.
+ */
+function assertPublishable(event: FuzjayEvent): void {
+  const decoded = decodeEvent(JSON.parse(JSON.stringify(event)))
+  assert(decoded.ok, `refusing to record an invalid event: ${decoded.ok ? '' : (decoded.error.detail ?? decoded.error.code)}`)
 }

@@ -248,6 +248,9 @@ importers:
       '@fuzjay/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@fuzjay/platform-memory':
+        specifier: workspace:*
+        version: link:../../packages/platform/memory
       '@fuzjay/platform-node':
         specifier: workspace:*
         version: link:../../packages/platform/node

@@ -11,19 +11,20 @@
     }
   },
   "dependencies": {
-    "@fuzjay/std": "workspace:*",
-    "@fuzjay/protocol": "workspace:*",
-    "@fuzjay/crypto": "workspace:*",
-    "@fuzjay/contracts": "workspace:*",
-    "@fuzjay/core": "workspace:*",
-    "@fuzjay/engine": "workspace:*",
-    "@fuzjay/api": "workspace:*",
     "@fuzjay/adapter-kit": "workspace:*",
     "@fuzjay/agent-claude-code": "workspace:*",
     "@fuzjay/agent-codex": "workspace:*",
+    "@fuzjay/api": "workspace:*",
+    "@fuzjay/contracts": "workspace:*",
+    "@fuzjay/core": "workspace:*",
+    "@fuzjay/crypto": "workspace:*",
+    "@fuzjay/engine": "workspace:*",
+    "@fuzjay/platform-memory": "workspace:*",
+    "@fuzjay/platform-node": "workspace:*",
+    "@fuzjay/protocol": "workspace:*",
+    "@fuzjay/std": "workspace:*",
     "@fuzjay/storage-folder": "workspace:*",
     "@fuzjay/storage-git": "workspace:*",
-    "@fuzjay/transport-iroh": "workspace:*",
-    "@fuzjay/platform-node": "workspace:*"
+    "@fuzjay/transport-iroh": "workspace:*"
   }
 }

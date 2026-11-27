@@ -30,7 +30,7 @@ async function captureSession(rt: ProjectRuntime, view: SessionView, adapter: Ag
   const base = fromScratch ? null : start.tip
   const { drafts, tip, count } = draftAppends({ view, adapter, session, lines: read.lines, base })
   const declared = start.declared || view.declarations.has(key)
-  const declare: EventDraft[] = declared ? [] : [{ type: 'session.declare', body: { session: session.ref, cwd: view.mapper.toPortable(session.cwd), createdAtMs: session.updatedAtMs } }]
+  const declare: EventDraft[] = declared ? [] : [{ type: 'session.declare', body: { session: session.ref, cwd: view.mapper.toPortable(session.cwd), createdAtMs: Math.floor(session.updatedAtMs) } }]
   if (declare.length + drafts.length > 0) await recordLocal(rt, [...declare, ...drafts])
   rt.state.sessions[key] = { ...start, cursor: read.cursor satisfies TailCursor, tip, declared: true }
   return count
