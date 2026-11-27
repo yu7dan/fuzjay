@@ -99,15 +99,22 @@ async function writeRecords(rt: ProjectRuntime, view: SessionView, { t, file, id
   } else {
     await rt.ports.fs.appendFile(file, bytes)
   }
-  const read = await readNewLines(rt.ports.fs, file, mode === 'create' ? null : (prior?.cursor ?? null))
-  const cursor = read.kind === 'lines' ? read.cursor : null
-  const ownWriteMtimeMs = (await rt.ports.fs.stat(file))?.mtimeMs
-  rt.state.sessions[t.key] = {
-    file,
-    cursor,
-    tip: ids.at(-1) ?? null,
+  rt.state.sessions[t.key] = await afterOwnWrite(rt, { file, prior, tip: ids.at(-1) ?? null, fromStart: mode === 'create' })
+}
+
+/** Session state after Fuzjay wrote to the file: new cursor, new tip, and the write's own mtime. */
+async function afterOwnWrite(
+  rt: ProjectRuntime,
+  w: { readonly file: string; readonly prior: SessionState | undefined; readonly tip: RecordId | null; readonly fromStart: boolean },
+): Promise<SessionState> {
+  const read = await readNewLines(rt.ports.fs, w.file, w.fromStart ? null : (w.prior?.cursor ?? null))
+  const ownWriteMtimeMs = (await rt.ports.fs.stat(w.file))?.mtimeMs
+  return {
+    file: w.file,
+    cursor: read.kind === 'lines' ? read.cursor : null,
+    tip: w.tip,
     declared: true,
-    divergentTips: prior?.divergentTips ?? [],
+    divergentTips: w.prior?.divergentTips ?? [],
     ...(ownWriteMtimeMs === undefined ? {} : { ownWriteMtimeMs }),
   }
 }
