@@ -1,0 +1,29 @@
+import type { Result } from '@fuzjay/std'
+import type { ApiError, ApiMethod, ApiParams, ApiResult } from '@fuzjay/api'
+import { createAccountHandler, joinAccountHandler, status } from './account-handlers.js'
+import type { DaemonContext } from './daemon-context.js'
+import {
+  addProjectHandler,
+  listProjectsHandler,
+  mountProjectHandler,
+  resumeHandler,
+  sessionsHandler,
+  syncHandler,
+} from './project-handlers.js'
+
+export type Handlers = {
+  readonly [M in ApiMethod]: (ctx: DaemonContext, params: ApiParams<M>) => Promise<Result<ApiResult<M>, ApiError>>
+}
+
+/** One handler per API method; the type makes a missing method a compile error. */
+export const handlers: Handlers = {
+  status: (ctx) => status(ctx),
+  'account.create': createAccountHandler,
+  'account.join': joinAccountHandler,
+  'projects.list': (ctx) => listProjectsHandler(ctx),
+  'projects.add': addProjectHandler,
+  'projects.mount': mountProjectHandler,
+  'sync.now': syncHandler,
+  'sessions.list': sessionsHandler,
+  'sessions.resume': resumeHandler,
+}

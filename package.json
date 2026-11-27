@@ -13,13 +13,15 @@
     "structure": "node scripts/check-structure.mjs",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm structure && pnpm test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build": "node scripts/build.mjs"
   },
   "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "dependency-cruiser": "^18.9.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
     "fast-check": "^4.11.0",
     "prettier": "^3.10.1",

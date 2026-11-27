@@ -83,7 +83,8 @@ beforeAll(async () => {
   if (!added.ok) throw new Error(added.error.code)
   a = { ports: aPorts, unlocked: created.value.unlocked, mount: added.value, claudeDir: aClaude, root: aRoot }
 
-  const bRoot = await makeDir('B', 'projects', '演示项目')
+  // A CJK folder name on purpose: Claude Code's directory encoding is lossy for CJK characters.
+  const bRoot = await makeDir('B', 'projects', '\u6f14\u793a\u9879\u76ee')
   const bClaude = await makeDir('B', 'claude')
   const bPorts = portsFor('B', storage, bClaude)
   const joined = await joinAccount(bPorts, { secret: { password: PASSWORD }, deviceName: 'ThinkPad' })

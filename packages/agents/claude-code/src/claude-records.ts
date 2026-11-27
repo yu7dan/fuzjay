@@ -1,12 +1,7 @@
-import { createPathMapper, rewriteJsonFields } from '@fuzjay/adapter-kit'
-import type { PathMap } from '@fuzjay/contracts'
+import { createRecordConverter, rewriteJsonFields } from '@fuzjay/adapter-kit'
 import { PATH_FIELDS } from './claude-layout.js'
 
-export const toPortable = (record: string, paths: PathMap): string =>
-  rewriteJsonFields(record, PATH_FIELDS, createPathMapper(paths).toPortable)
-
-export const toNative = (record: string, paths: PathMap): string =>
-  rewriteJsonFields(record, PATH_FIELDS, createPathMapper(paths).toNative)
+export const { toPortable, toNative } = createRecordConverter(PATH_FIELDS)
 
 /** Make records belong to another session: Claude Code stamps `sessionId` on every record. */
 export const rebaseRecords = (records: readonly string[], newNativeId: string): readonly string[] =>

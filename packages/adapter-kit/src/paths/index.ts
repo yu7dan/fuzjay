@@ -1,3 +1,5 @@
-export { rewriteJsonFields } from './json-fields.js'
+export { rewriteAllStrings, rewriteJsonFields } from './json-fields.js'
 export { createPathMapper } from './path-mapper.js'
 export type { PathMapper } from './path-mapper.js'
+export { createRecordConverter } from './record-converter.js'
+export type { RecordConverter } from './record-converter.js'

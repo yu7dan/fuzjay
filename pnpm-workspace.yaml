@@ -5,3 +5,5 @@ packages:
   - packages/transport/*
   - packages/platform/*
   - apps/*
+allowBuilds:
+  esbuild: true

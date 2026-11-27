@@ -1,4 +1,6 @@
+export { AGENT_ENV_KEYS } from './api-methods.js'
 export type {
+  AgentEnv,
   ApiError,
   ApiMethod,
   ApiMethods,

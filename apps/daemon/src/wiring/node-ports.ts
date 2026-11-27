@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { claudeCodeAdapter } from '@fuzjay/agent-claude-code'
+import { codexAdapter } from '@fuzjay/agent-codex'
 import type { AgentAdapter, Logger } from '@fuzjay/contracts'
 import type { EnginePorts } from '@fuzjay/engine'
 import {
@@ -22,7 +23,7 @@ export interface NodePortsOptions {
   readonly adapters?: readonly AgentAdapter[]
 }
 
-export const DEFAULT_ADAPTERS: readonly AgentAdapter[] = [claudeCodeAdapter]
+export const DEFAULT_ADAPTERS: readonly AgentAdapter[] = [claudeCodeAdapter, codexAdapter]
 
 /** The production wiring: every port of the engine backed by a real implementation. */
 export function createNodePorts(options: NodePortsOptions): EnginePorts {

@@ -7,9 +7,21 @@ import type { PathMap } from '@fuzjay/contracts'
  * On Windows, prefixes match case-insensitively and accept either separator.
  */
 export interface PathMapper {
+  /** A whole value that is a path: the root prefix becomes a token, separators become `/`. */
   readonly toPortable: (value: string) => string
   readonly toNative: (value: string) => string
+  /**
+   * Free text that may mention paths (messages, tool output): only exact occurrences of a root,
+   * followed by a path boundary, are replaced. `/x/demo` matches `/x/demo/a`, `/x/demo.` and
+   * `"/x/demo"`, never `/x/demo2` or `/x/demo.txt`.
+   */
+  readonly toPortableText: (text: string) => string
+  readonly toNativeText: (text: string) => string
 }
+
+/** What may follow a path inside prose: end, a separator, whitespace, quotes, closing brackets, punctuation. */
+const BOUNDARY = String.raw`(?=$|[\\/\s"'\x60,;:)\]}>!?]|\.(?![\w-]))`
+const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const ROOT_ORDER: readonly PathRoot[] = ['project', 'home']
 
@@ -41,7 +53,15 @@ export function createPathMapper(paths: PathMap): PathMapper {
     return value
   }
 
-  return { toPortable, toNative }
+  const flags = os === 'win32' ? 'gi' : 'g'
+  const textRules = (from: (r: (typeof roots)[number]) => string, to: (r: (typeof roots)[number]) => string) =>
+    roots.map((r) => ({ pattern: new RegExp(escapeRegExp(from(r)) + BOUNDARY, flags), replacement: to(r) }))
+  const portableRules = textRules((r) => r.native, (r) => PATH_ROOT_TOKENS[r.root])
+  const nativeRules = textRules((r) => PATH_ROOT_TOKENS[r.root], (r) => r.native)
+  const apply = (rules: typeof portableRules) => (text: string): string =>
+    rules.reduce((t, rule) => t.replace(rule.pattern, () => rule.replacement), text)
+
+  return { toPortable, toNative, toPortableText: apply(portableRules), toNativeText: apply(nativeRules) }
 }
 
 function stripTrailing(path: string, sep: string): string {

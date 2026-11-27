@@ -53,6 +53,15 @@ export interface DaemonStatus {
   readonly lastSyncAtMs: number | null
 }
 
+/**
+ * Where agents keep their data on this device (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`), as seen by the
+ * CLI at setup. The daemon persists it: a daemon started at login does not inherit shell variables.
+ */
+export type AgentEnv = Readonly<Record<string, string>>
+
+/** Environment variables that relocate an agent's data directory. */
+export const AGENT_ENV_KEYS: readonly string[] = ['CLAUDE_CONFIG_DIR', 'CODEX_HOME']
+
 interface Method<P, R> {
   readonly params: P
   readonly result: R
@@ -62,9 +71,12 @@ type NoParams = Readonly<Record<string, never>>
 
 export interface ApiMethods {
   status: Method<NoParams, DaemonStatus>
-  'account.create': Method<{ storagePath: string; password: string; deviceName: string }, { device: string; recoveryCode: string }>
+  'account.create': Method<
+    { storagePath: string; password: string; deviceName: string; agentEnv?: AgentEnv },
+    { device: string; recoveryCode: string }
+  >
   'account.join': Method<
-    { storagePath: string; deviceName: string; password?: string; recoveryCode?: string },
+    { storagePath: string; deviceName: string; password?: string; recoveryCode?: string; agentEnv?: AgentEnv },
     { device: string }
   >
   'projects.list': Method<NoParams, { mounted: readonly MountedProjectInfo[]; available: readonly AvailableProjectInfo[] }>
