@@ -27,3 +27,6 @@ apps/       programs
   daemon · cli · mcp · hook-shim · desktop
 scripts/    repository checks
 ```
+
+## License
+Apache License 2.0. See [LICENSE](LICENSE).

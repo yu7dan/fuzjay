@@ -2,6 +2,7 @@
   "name": "fuzjay",
   "private": true,
   "description": "Continue your AI-agent work on any machine.",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=24"
