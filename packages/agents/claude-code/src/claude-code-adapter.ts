@@ -1,3 +1,4 @@
+import { jsonRecordTime } from '@fuzjay/adapter-kit'
 import type { AgentAdapter } from '@fuzjay/contracts'
 import { claudeModelAccess } from './claude-access.js'
 import { describeRecord } from './claude-activity.js'
@@ -27,6 +28,7 @@ export const claudeCodeAdapter: AgentAdapter = {
   sessionFile: (install, ref, cwd) => sessionFilePath(install.os, install.dataDir, cwd, ref.nativeId),
   rebaseRecords,
   describeRecord,
+  recordTime: jsonRecordTime,
   awareness: claudeAwareness,
   modelAccess: claudeModelAccess,
   resumeCommand,

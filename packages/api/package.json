@@ -9,6 +9,11 @@
       "@fuzjay/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./methods": {
+      "@fuzjay/source": "./src/methods/index.ts",
+      "types": "./dist/methods/index.d.ts",
+      "default": "./dist/methods/index.js"
     }
   },
   "dependencies": {

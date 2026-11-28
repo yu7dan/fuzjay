@@ -1,4 +1,6 @@
 export { connectClient } from './client.js'
 export type { ApiClient } from './client.js'
+export { connectDaemon, defaultDataDir, stopDaemon, tryConnectDaemon } from './daemon-link.js'
+export type { DaemonLinkOptions } from './daemon-link.js'
 export { lineSplitter, socketPath, tokenFileName } from './wire.js'
 export type { WireRequest, WireResponse } from './wire.js'

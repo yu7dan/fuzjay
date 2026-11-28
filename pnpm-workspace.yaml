@@ -6,4 +6,5 @@ packages:
   - packages/platform/*
   - apps/*
 allowBuilds:
+  electron: true
   esbuild: true

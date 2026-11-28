@@ -1,5 +1,7 @@
 export { capture } from './capture.js'
 export { describeSessions } from './describe.js'
+export { summarizeSession } from './summary.js'
+export type { SessionSummary } from './summary.js'
 export type { SessionDescription } from './describe.js'
 export { restore } from './restore.js'
 export type { RestoreReport } from './restore.js'

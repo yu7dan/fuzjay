@@ -1,6 +1,6 @@
 import type { Result } from '@fuzjay/std'
 import type { ApiError, ApiMethod, ApiParams, ApiResult } from '@fuzjay/api'
-import { createAccountHandler, joinAccountHandler, status } from './account-handlers.js'
+import { createAccountHandler, devicesHandler, joinAccountHandler, status } from './account-handlers.js'
 import { agentAccessHandler } from './agent-access.js'
 import { awarenessStatus, setAwareness } from './awareness-hooks.js'
 import { activityHandler, digestHandler } from './awareness.js'
@@ -37,6 +37,7 @@ export const handlers: Handlers = {
   'awareness.status': (ctx) => awarenessStatus(ctx),
   'awareness.set': setAwareness,
   'agents.access': (ctx) => agentAccessHandler(ctx),
+  'devices.list': (ctx) => devicesHandler(ctx),
   'pair.offer': (ctx) => offerHandler(ctx),
   'pair.next': nextHandler,
   'pair.decide': decideHandler,

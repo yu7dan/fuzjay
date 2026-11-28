@@ -59,7 +59,7 @@ export default tseslint.config(
 
   {
     // Config files themselves need default exports and are not type-checked
-    files: ['*.config.{js,ts}', 'eslint.config.js', '.dependency-cruiser.cjs', 'scripts/**/*.mjs'],
+    files: ['*.config.{js,ts}', 'eslint.config.js', '.dependency-cruiser.cjs', 'scripts/**/*.mjs', 'apps/*/*.config.{js,ts}', 'apps/*/scripts/**/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       ...tseslint.configs.disableTypeChecked.languageOptions,
@@ -68,6 +68,8 @@ export default tseslint.config(
         console: 'readonly',
         module: 'readonly',
         process: 'readonly',
+        Buffer: 'readonly',
+        setTimeout: 'readonly',
       },
     },
     rules: {

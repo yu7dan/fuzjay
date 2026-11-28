@@ -1,0 +1,23 @@
+/* The real window: the prototype's window frame becomes the whole viewport. */
+html,body,#root{height:100%;margin:0}
+html.fj{--font:"Geist Variable",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;--mono:"Geist Mono Variable","SF Mono",ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--bg);overflow:hidden;cursor:default;user-select:none}
+input,textarea,.selectable{user-select:text}
+.win{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+/* Window dragging: headers and the sidebar move the window; anything interactive does not. */
+.ph,.side,.drag{-webkit-app-region:drag}
+.ph button,.ph a,.ph .seg,.side .nav,.side .search,.side .me,.side .add,.side .grp .add,.gut,input,select,textarea,button{-webkit-app-region:no-drag}
+html.darwin .side{padding-top:44px}
+html.win32 .ph{padding-right:150px}
+html.win32 .side{padding-top:12px}
+/* Popover window: vibrancy on macOS, so the page itself stays transparent there. */
+html.popover,html.popover body{background:transparent;height:auto}
+html.popover .pop{width:100%;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none}
+html.popover.win32 .pop{background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:var(--pri);color:var(--pri-fg);font-size:12.5px;box-shadow:var(--sh);z-index:100}
+.offline{height:100%;display:grid;place-items:center;text-align:center;color:var(--fg2)}
+.offline h2{color:var(--fg);font-size:15px;margin:14px 0 4px}
+@container win (max-width:980px){.wgrid{grid-template-columns:56px 1fr!important}.wgrid>.gut{display:none}}
+.me>.nl{flex:1;min-width:0}.me>.nl>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta-line{display:flex;gap:6px;align-items:center;min-width:0;white-space:nowrap}
+.meta-line .dotsep{color:var(--fg3)}

@@ -1,6 +1,6 @@
 import { err, ok, type Result } from '@fuzjay/std'
 import type { ApiError, ApiParams, ApiResult } from '@fuzjay/api'
-import { createAccount, joinAccount, unlockDevice } from '@fuzjay/engine'
+import { createAccount, joinAccount, loadDeviceRegistry, unlockDevice } from '@fuzjay/engine'
 import { listMounts } from '@fuzjay/engine'
 import { startPeerManager } from '../p2p/index.js'
 import { PairingApprover } from '../pairing/index.js'
@@ -11,6 +11,19 @@ export const DAEMON_VERSION = '0.1.0-dev'
 export async function status(ctx: DaemonContext): Promise<Result<ApiResult<'status'>, ApiError>> {
   const projects = ctx.ports === null ? 0 : (await listMounts(ctx.ports)).length
   return ok({ version: DAEMON_VERSION, device: ctx.unlocked?.device ?? null, storage: ctx.storageRoot, projects, lastSyncAtMs: ctx.lastSyncAtMs })
+}
+
+/** The account's devices from the authenticated registry, plus which ones have a live P2P link. */
+export async function devicesHandler(ctx: DaemonContext): Promise<Result<ApiResult<'devices.list'>, ApiError>> {
+  if (ctx.ports === null || ctx.unlocked === null) return ok([])
+  const registry = await loadDeviceRegistry(ctx.ports, ctx.unlocked)
+  const live = ctx.peers?.peers() ?? new Map()
+  const me = ctx.unlocked.device
+  return ok(
+    [...registry.values()]
+      .map((r) => ({ id: r.device, name: r.name, os: r.os, addedAtMs: r.createdAtMs, thisDevice: r.device === me, connected: live.has(r.device) }))
+      .sort((a, b) => Number(b.thisDevice) - Number(a.thisDevice) || a.addedAtMs - b.addedAtMs),
+  )
 }
 
 export async function createAccountHandler(

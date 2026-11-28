@@ -95,6 +95,10 @@ export async function sessionsHandler(ctx: DaemonContext, p: ApiParams<'sessions
       file: s.file,
       records: s.records,
       divergentBranches: s.divergentBranches,
+      title: s.summary.title,
+      turns: s.summary.turns,
+      lastAtMs: s.summary.lastAtMs,
+      devices: s.summary.devices,
     })),
   )
 }

@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/desktop/src/renderer/tsconfig.json",
     "lint": "eslint packages apps scripts eslint.config.js vitest.config.ts .dependency-cruiser.cjs",
     "deps": "depcruise packages apps --config .dependency-cruiser.cjs",
     "structure": "node scripts/check-structure.mjs",

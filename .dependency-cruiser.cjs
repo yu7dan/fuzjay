@@ -103,7 +103,8 @@ module.exports = {
     enhancedResolveOptions: {
       exportsFields: ['exports'],
       conditionNames: ['@fuzjay/source', 'import', 'types', 'default'],
-      extensions: ['.ts', '.js'],
+      // The desktop renderer imports its own modules without an extension (Vite / bundler style).
+      extensions: ['.ts', '.tsx', '.js'],
     },
   },
 }

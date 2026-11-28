@@ -151,6 +151,9 @@ export interface AgentAdapter {
   /** One-line summary of a record, or `null` for bookkeeping records. Pure; works on any form. */
   describeRecord?(record: string): ActivityItem | null
 
+  /** When the agent wrote the record (ms since epoch), or `null` when unknown. Pure; works on any form. */
+  recordTime?(record: string): number | null
+
   resumeCommand(install: AgentInstall, ref: SessionRef, cwd: string): ResumeCommand
   /**
    * Files the agent writes outside its data dir for a session (e.g. Claude Code writes

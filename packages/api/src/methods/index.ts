@@ -10,6 +10,7 @@ export type {
   AvailableProjectInfo,
   AwarenessStatus,
   DaemonStatus,
+  DeviceInfo,
   EnvironmentPlan,
   ModelAccess,
   ModelAccessKind,

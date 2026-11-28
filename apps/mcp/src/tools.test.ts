@@ -42,6 +42,10 @@ const session = (overrides: Partial<SessionInfo>): SessionInfo => ({
   file: '/home/alice/.claude/sessions/0f1e2d3c.jsonl',
   records: 12,
   divergentBranches: 1,
+  title: null,
+  turns: 0,
+  lastAtMs: null,
+  devices: [],
   ...overrides,
 })
 

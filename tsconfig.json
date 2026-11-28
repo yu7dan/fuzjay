@@ -23,5 +23,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["packages/**/src/**/*.ts", "apps/**/src/**/*.ts", "*.config.ts"]
+  "include": ["packages/**/src/**/*.ts", "apps/**/src/**/*.ts", "*.config.ts"],
+  // The desktop renderer runs in a browser context (DOM, JSX); it has its own tsconfig.
+  "exclude": ["apps/desktop/src/renderer"]
 }

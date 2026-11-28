@@ -13,7 +13,7 @@ const HARD_LINES = 400
 const MAX_FILES_PER_DIR = 10
 const BANNED_NAMES = /^(utils?|helpers?|common|misc|manager)(\.|$)/
 const IGNORED_ENTRIES = new Set(['node_modules', 'dist', 'coverage'])
-const isSource = (f) => f.endsWith('.ts') && !f.endsWith('.test.ts') && !f.endsWith('.d.ts')
+const isSource = (f) => (f.endsWith('.ts') || f.endsWith('.tsx')) && !f.endsWith('.test.ts') && !f.endsWith('.d.ts')
 const isTest = (f) => f.endsWith('.test.ts')
 // CJK ideographs, CJK punctuation and full-width forms. Source code is English; user-facing strings live in i18n locale files.
 const CJK = /[\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/

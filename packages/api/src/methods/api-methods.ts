@@ -24,6 +24,13 @@ export interface SessionInfo {
   readonly records: number
   /** Number of remote branches that diverge from this device's copy. */
   readonly divergentBranches: number
+  /** The first prompt, when the agent's records can be read; `null` otherwise. */
+  readonly title: string | null
+  /** User prompts so far, across all branches. */
+  readonly turns: number
+  readonly lastAtMs: number | null
+  /** Device IDs that wrote to the session, in order of their first record. */
+  readonly devices: readonly string[]
 }
 
 export interface ResumeInfo {
@@ -91,6 +98,17 @@ export interface Requirement {
   readonly install?: string
 }
 
+/** A device in the account, as this device sees it. */
+export interface DeviceInfo {
+  readonly id: string
+  readonly name: string
+  readonly os: 'darwin' | 'win32' | 'linux'
+  readonly addedAtMs: number
+  readonly thisDevice: boolean
+  /** A live peer-to-peer link is open right now. */
+  readonly connected: boolean
+}
+
 export interface EnvironmentPlan {
   readonly requirements: readonly Requirement[]
 }
@@ -138,6 +156,8 @@ export interface ApiMethods {
   'awareness.set': Method<{ enabled: boolean }, AwarenessStatus>
   /** Read-only diagnosis of how each installed agent reaches a model on this device. */
   'agents.access': Method<NoParams, readonly AgentAccessInfo[]>
+  /** Every device in the account, with whether it is reachable right now. */
+  'devices.list': Method<NoParams, readonly DeviceInfo[]>
   /** Approving device: create a one-time pairing code (valid 10 minutes). */
   'pair.offer': Method<NoParams, { code: string; expiresAtMs: number }>
   /** Approving device: wait for a device to use the code. `null` when nothing arrived in time. */

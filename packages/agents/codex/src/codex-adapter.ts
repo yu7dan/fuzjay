@@ -1,3 +1,4 @@
+import { jsonRecordTime } from '@fuzjay/adapter-kit'
 import type { AgentAdapter } from '@fuzjay/contracts'
 import { codexModelAccess } from './codex-access.js'
 import { describeRecord } from './codex-activity.js'
@@ -27,6 +28,7 @@ export const codexAdapter: AgentAdapter = {
     sessionFilePath(install.os, install.dataDir, ref.nativeId, createdAtMs),
   rebaseRecords,
   describeRecord,
+  recordTime: jsonRecordTime,
   awareness: codexAwareness,
   modelAccess: codexModelAccess,
   resumeCommand,
